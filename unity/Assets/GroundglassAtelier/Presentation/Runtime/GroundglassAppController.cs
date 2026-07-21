@@ -311,6 +311,8 @@ namespace GroundglassAtelier.Presentation.Runtime
 
             if (registrationState == GroundRegistrationState.CapturedUnverified)
                 registrationState = GroundRegistrationState.Verified;
+            else if (registrationState == GroundRegistrationState.PreparedFixture)
+                RestagePreparedFixture();
             preciseOverlayAllowed = true;
             Publish(registrationState == GroundRegistrationState.PreparedFixture
                 ? "Prepared rehearsal alignment acknowledged; this is not physical evidence."

@@ -18,6 +18,9 @@ namespace GroundglassAtelier.Presentation.Rendering
         private static readonly int MirrorXId = Shader.PropertyToID("_MirrorX");
         private static readonly int UvScaleOffsetId = Shader.PropertyToID("_UvScaleOffset");
         private static readonly int QuarterTurnsId = Shader.PropertyToID("_QuarterTurns");
+        private static readonly int PlacementEnabledId = Shader.PropertyToID("_PlacementEnabled");
+        private static readonly int PlacementCentreSizeId = Shader.PropertyToID("_PlacementCentreSize");
+        private static readonly int PlacementRotationId = Shader.PropertyToID("_PlacementRotation");
 
         [SerializeField] private Material opticalMaterial;
         [SerializeField] private Vector2 dimensionsMetres = new Vector2(0.84f, 0.594f);
@@ -40,6 +43,10 @@ namespace GroundglassAtelier.Presentation.Rendering
         private int referenceQuarterTurnsClockwise;
         private float globalOpacity = 1f;
         private Vector4 uvScaleOffset = new Vector4(1f, 1f, 0f, 0f);
+        private bool studyPlacementActive;
+        private Vector2 studyCentreMetres;
+        private Vector2 studyDimensionsMetres;
+        private float studyRotationDegrees;
 
         public Vector2 DimensionsMetres => dimensionsMetres;
         public float GlobalOpacity => globalOpacity;
@@ -48,6 +55,10 @@ namespace GroundglassAtelier.Presentation.Rendering
         public float ClaudeOpacity => claudeOpacity;
         public float ContourStrength => contourStrength;
         public int ReferenceQuarterTurnsClockwise => referenceQuarterTurnsClockwise;
+        public bool IsStudyPlacementActive => studyPlacementActive;
+        public Vector2 StudyCentreMetres => studyCentreMetres;
+        public Vector2 StudyDimensionsMetres => studyPlacementActive ? studyDimensionsMetres : dimensionsMetres;
+        public float StudyRotationDegrees => studyRotationDegrees;
 
         private void Awake()
         {
@@ -78,6 +89,28 @@ namespace GroundglassAtelier.Presentation.Rendering
                 Mathf.Max(0.01f, dimensions.x),
                 Mathf.Max(0.01f, dimensions.y));
             BuildMesh();
+            UpdateReferenceMapping();
+            ApplyProperties();
+        }
+
+        public void SetStudyPlacement(Vector2 centreMetres, Vector2 sizeMetres, float rotationDegrees)
+        {
+            studyPlacementActive = true;
+            studyCentreMetres = centreMetres;
+            studyDimensionsMetres = new Vector2(
+                Mathf.Max(0.001f, sizeMetres.x),
+                Mathf.Max(0.001f, sizeMetres.y));
+            studyRotationDegrees = Mathf.Repeat(rotationDegrees + 180f, 360f) - 180f;
+            UpdateReferenceMapping();
+            ApplyProperties();
+        }
+
+        public void ClearStudyPlacement()
+        {
+            studyPlacementActive = false;
+            studyCentreMetres = dimensionsMetres * 0.5f;
+            studyDimensionsMetres = dimensionsMetres;
+            studyRotationDegrees = 0f;
             UpdateReferenceMapping();
             ApplyProperties();
         }
@@ -170,7 +203,7 @@ namespace GroundglassAtelier.Presentation.Rendering
             }
 
             var fill = CalculateOrientedAspectFillUv(
-                dimensionsMetres,
+                studyPlacementActive ? studyDimensionsMetres : dimensionsMetres,
                 referenceTexture.width,
                 referenceTexture.height,
                 referenceQuarterTurnsClockwise);
@@ -255,6 +288,20 @@ namespace GroundglassAtelier.Presentation.Rendering
             properties.SetFloat(MirrorXId, mirrorX ? 1f : 0f);
             properties.SetVector(UvScaleOffsetId, uvScaleOffset);
             properties.SetFloat(QuarterTurnsId, referenceQuarterTurnsClockwise);
+            properties.SetFloat(PlacementEnabledId, studyPlacementActive ? 1f : 0f);
+            var groundWidth = Mathf.Max(0.001f, dimensionsMetres.x);
+            var groundHeight = Mathf.Max(0.001f, dimensionsMetres.y);
+            properties.SetVector(PlacementCentreSizeId, new Vector4(
+                studyCentreMetres.x / groundWidth,
+                studyCentreMetres.y / groundHeight,
+                studyDimensionsMetres.x / groundWidth,
+                studyDimensionsMetres.y / groundHeight));
+            var radians = studyRotationDegrees * Mathf.Deg2Rad;
+            properties.SetVector(PlacementRotationId, new Vector4(
+                Mathf.Sin(radians),
+                Mathf.Cos(radians),
+                0f,
+                0f));
             meshRenderer.SetPropertyBlock(properties);
         }
 

@@ -7,6 +7,7 @@ namespace GroundglassAtelier.Presentation.Runtime
     {
         DirectView,
         SetGround,
+        StudyPlacement,
         CameraLucida,
         CameraObscura,
         ClaudeGlassFrozen,
@@ -21,6 +22,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         {
             "Direct View",
             "Set My Ground - A2 portrait",
+            "Place Study / Revise Placement",
             "Camera Lucida - pinned placement",
             "Camera Obscura - frame and divisions",
             "Claude Glass - Frozen reference",
@@ -32,6 +34,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         {
             "Direct View",
             "Set Ground",
+            "Place Study",
             "Camera Lucida",
             "Camera Obscura",
             "Claude Glass",
@@ -43,6 +46,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         private IAtelierCommandSink commandSink;
         private MinimalStatusView statusView;
         private FourCornerCaptureController groundCapture;
+        private StudyPlacementRuntimeController studyPlacement;
         private int selection;
 
         public bool IsVisible { get; private set; }
@@ -54,12 +58,14 @@ namespace GroundglassAtelier.Presentation.Runtime
             GroundglassAppController controller,
             IAtelierCommandSink sink,
             MinimalStatusView view,
-            FourCornerCaptureController captureController = null)
+            FourCornerCaptureController captureController = null,
+            StudyPlacementRuntimeController placementController = null)
         {
             app = controller;
             commandSink = sink ?? controller;
             statusView = view;
             groundCapture = captureController;
+            studyPlacement = placementController;
             if (app != null) app.ClearViewChanged += OnClearViewChanged;
             statusView?.SetInstrumentMenu(false, selection, Labels);
         }
@@ -97,8 +103,23 @@ namespace GroundglassAtelier.Presentation.Runtime
             if (!IsVisible || app == null) return;
 
             CurrentChoice = (InstrumentChoice)selection;
+            if (CurrentChoice == InstrumentChoice.StudyPlacement)
+            {
+                if (studyPlacement == null || !studyPlacement.BeginOrEditPlacement())
+                {
+                    statusView?.ShowStatus("Study placement could not open. Restore tracking and the drawing surface, then try again.");
+                    return;
+                }
+
+                AdjustableLayerId = "lucida";
+                IsVisible = false;
+                statusView?.SetCurrentInstrument(TitleLabels[selection]);
+                statusView?.SetInstrumentMenu(false, selection, Labels);
+                return;
+            }
+
             app.ResetToDirectView();
-            app.ConfigureVeil(0.25f, 10f, 2f);
+            app.ConfigureVeil(0.65f, 10f, 2f);
             switch ((InstrumentChoice)selection)
             {
                 case InstrumentChoice.DirectView:
@@ -109,9 +130,11 @@ namespace GroundglassAtelier.Presentation.Runtime
                     if (groundCapture == null || !groundCapture.BeginGuidedCapture())
                         statusView?.ShowStatus("Set Ground could not start. Keep the headset and right controller tracked, then try again.");
                     break;
+                case InstrumentChoice.StudyPlacement:
+                    break;
                 case InstrumentChoice.CameraLucida:
                     AdjustableLayerId = "lucida";
-                    app.SetLayerState("lucida", true, 0.30f);
+                    app.SetLayerState("lucida", true, 0.65f);
                     RestoreStudy();
                     break;
                 case InstrumentChoice.CameraObscura:
@@ -147,9 +170,9 @@ namespace GroundglassAtelier.Presentation.Runtime
         private void RestoreStudy()
         {
             var result = commandSink.Execute(new AtelierCommand(
-                AtelierCommandKind.RestoreView,
+                AtelierCommandKind.StartVeil,
                 targetId: "instrument-choice",
-                durationSeconds: 0.12d));
+                durationSeconds: 0d));
             if (!result.Accepted) statusView?.ShowStatus(result.Reason);
         }
 

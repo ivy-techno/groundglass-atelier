@@ -196,6 +196,9 @@ namespace GroundglassAtelier.Presentation.Runtime
                 "\nSET GROUND\n" +
                 "Touch the red probe to TL / TR / BR / BL; A captures\n" +
                 "X undoes; Menu cancels or accepts the reviewed boundary\n" +
+                "\nPLACE STUDY\n" +
+                "Right stick moves; left stick scales vertically or rotates horizontally\n" +
+                "Hold right grip for fine adjustment; A fixes; X begins again; Menu cancels\n" +
                 "\nWORKING VIEW\n" +
                 "Right stick adjusts the active layer; click starts/pauses Veil\n" +
                 "B or left grip always enters Clear View\n" +

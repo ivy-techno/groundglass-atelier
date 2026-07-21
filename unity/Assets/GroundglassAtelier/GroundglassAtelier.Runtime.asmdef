@@ -3,6 +3,7 @@
   "rootNamespace": "GroundglassAtelier",
   "references": [
     "GroundglassAtelier.Domain",
+    "GroundglassAtelier.Application",
     "GroundglassAtelier.Ports",
     "GroundglassAtelier.Adapters.Quest",
     "Unity.InputSystem",

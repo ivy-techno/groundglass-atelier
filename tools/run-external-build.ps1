@@ -6,7 +6,7 @@ $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $logRoot = Join-Path $repositoryRoot "artifacts\logs"
 $launcherLog = Join-Path $logRoot "external-build-launcher.log"
 $buildScript = Join-Path $PSScriptRoot "build-quest.ps1"
-$apkPath = Join-Path $repositoryRoot "outputs\GroundglassAtelier-Quest-0.1.4-dev-2026-07-21.apk"
+$apkPath = Join-Path $repositoryRoot "outputs\GroundglassAtelier-Quest-0.1.8-dev-2026-07-21.apk"
 $unityPath = "C:\Program Files\Unity\Hub\Editor\6000.3.17f1\Editor\Unity.exe"
 
 New-Item -ItemType Directory -Force -Path $logRoot | Out-Null

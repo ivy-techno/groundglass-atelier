@@ -102,17 +102,24 @@ namespace GroundglassAtelier.Presentation.Runtime
                 Quaternion.identity,
                 new Vector2(0.42f, 0.594f));
             var bundledReference = Resources.Load<Texture2D>("GroundglassAtelier/DemoReference");
+            Texture referenceTexture;
             if (bundledReference != null)
+            {
+                referenceTexture = bundledReference;
                 app.LoadDemoReference(
                     bundledReference,
                     false,
                     "Bailey Zindel / Unsplash — Frozen reference",
                     0);
+            }
             else
+            {
+                referenceTexture = NeutralReferenceFactory.CreateCalibrationFixture();
                 app.LoadDemoReference(
-                    NeutralReferenceFactory.CreateCalibrationFixture(),
+                    referenceTexture,
                     true,
                     "neutral calibration reference — rights-cleared artist asset pending");
+            }
 
             var safety = cameraObject.AddComponent<QuestTrackingSafetyMonitor>();
             safety.Initialize(viewSource, app);
@@ -146,11 +153,19 @@ namespace GroundglassAtelier.Presentation.Runtime
             var groundCapture = gameObject.AddComponent<FourCornerCaptureController>();
             groundCapture.Initialize(app, viewSource, status);
 
+            var studyPlacement = gameObject.AddComponent<StudyPlacementRuntimeController>();
+            studyPlacement.Initialize(
+                app,
+                registeredGround,
+                status,
+                referenceTexture.width,
+                referenceTexture.height);
+
             var chooser = gameObject.AddComponent<InstrumentChooser>();
-            chooser.Initialize(app, safety, status, groundCapture);
+            chooser.Initialize(app, safety, status, groundCapture, studyPlacement);
 
             var controls = gameObject.AddComponent<QuestDemoControls>();
-            controls.Initialize(app, demo, chooser, status, safety, groundCapture);
+            controls.Initialize(app, demo, chooser, status, safety, groundCapture, studyPlacement);
 
             passthrough.StatusChanged += passthroughStatus =>
             {

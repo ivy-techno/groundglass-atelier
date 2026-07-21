@@ -14,6 +14,9 @@ Shader "Groundglass Atelier/Optical Composite"
         _MirrorX ("Mirror X", Float) = 0
         _UvScaleOffset ("UV scale and offset", Vector) = (1, 1, 0, 0)
         _QuarterTurns ("Clockwise quarter turns", Float) = 0
+        _PlacementEnabled ("Placement enabled", Float) = 0
+        _PlacementCentreSize ("Placement centre and size", Vector) = (0.5, 0.5, 1, 1)
+        _PlacementRotation ("Placement sine and cosine", Vector) = (0, 1, 0, 0)
     }
 
     SubShader
@@ -53,6 +56,9 @@ Shader "Groundglass Atelier/Optical Composite"
             float _MirrorX;
             float4 _UvScaleOffset;
             float _QuarterTurns;
+            float _PlacementEnabled;
+            float4 _PlacementCentreSize;
+            float4 _PlacementRotation;
 
             struct Attributes
             {
@@ -65,6 +71,7 @@ Shader "Groundglass Atelier/Optical Composite"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float2 groundUv : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -75,6 +82,7 @@ Shader "Groundglass Atelier/Optical Composite"
                 UNITY_INITIALIZE_OUTPUT(Varyings, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 output.positionCS = UnityObjectToClipPos(input.positionOS);
+                output.groundUv = input.uv;
                 float2 mappedUv = input.uv * _UvScaleOffset.xy + _UvScaleOffset.zw;
                 if (_QuarterTurns > 0.5 && _QuarterTurns < 1.5)
                     mappedUv = float2(mappedUv.y, 1.0 - mappedUv.x);
@@ -119,6 +127,26 @@ Shader "Groundglass Atelier/Optical Composite"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.uv;
+                if (_PlacementEnabled > 0.5)
+                {
+                    float2 centred = input.groundUv - _PlacementCentreSize.xy;
+                    float sine = _PlacementRotation.x;
+                    float cosine = _PlacementRotation.y;
+                    float2 unrotated = float2(
+                        centred.x * cosine + centred.y * sine,
+                        -centred.x * sine + centred.y * cosine);
+                    float2 localUv = unrotated / max(_PlacementCentreSize.zw, float2(0.0001, 0.0001)) + 0.5;
+                    if (any(localUv < 0.0) || any(localUv > 1.0)) discard;
+
+                    uv = localUv * _UvScaleOffset.xy + _UvScaleOffset.zw;
+                    if (_QuarterTurns > 0.5 && _QuarterTurns < 1.5)
+                        uv = float2(uv.y, 1.0 - uv.x);
+                    else if (_QuarterTurns > 1.5 && _QuarterTurns < 2.5)
+                        uv = 1.0 - uv;
+                    else if (_QuarterTurns > 2.5)
+                        uv = float2(1.0 - uv.y, uv.x);
+                    uv = TRANSFORM_TEX(uv, _ReferenceTex);
+                }
                 if (_MirrorX > 0.5) uv.x = 1.0 - uv.x;
 
                 float4 reference = tex2D(_ReferenceTex, uv);

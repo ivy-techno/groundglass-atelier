@@ -22,6 +22,7 @@ namespace GroundglassAtelier.Demo
         private MinimalStatusView status;
         private QuestTrackingSafetyMonitor safety;
         private FourCornerCaptureController groundCapture;
+        private StudyPlacementRuntimeController studyPlacement;
         private IAtelierCommandSink commandSink;
         private bool previousPrimaryRight;
         private bool previousSecondaryRight;
@@ -44,7 +45,8 @@ namespace GroundglassAtelier.Demo
             InstrumentChooser instrumentChooser,
             MinimalStatusView statusView,
             QuestTrackingSafetyMonitor safetyMonitor,
-            FourCornerCaptureController captureController = null)
+            FourCornerCaptureController captureController = null,
+            StudyPlacementRuntimeController placementController = null)
         {
             app = controller;
             demo = director;
@@ -52,6 +54,7 @@ namespace GroundglassAtelier.Demo
             status = statusView;
             safety = safetyMonitor;
             groundCapture = captureController;
+            studyPlacement = placementController;
             commandSink = safetyMonitor != null ? (IAtelierCommandSink)safetyMonitor : controller;
         }
 
@@ -116,6 +119,19 @@ namespace GroundglassAtelier.Demo
                 return;
             }
 
+            if (studyPlacement != null && studyPlacement.IsPlacementActive)
+            {
+                ReadPlacementControls(
+                    right,
+                    left,
+                    primaryRightPressed,
+                    primaryLeftPressed,
+                    menuPressed,
+                    grip);
+                previousTrigger = trigger;
+                return;
+            }
+
             if (primaryRightPressed) ChooseOrNext();
             if (primaryLeftPressed) PreviousOrMove(-1);
             if (secondaryLeftPressed) chooser?.Toggle();
@@ -169,6 +185,12 @@ namespace GroundglassAtelier.Demo
                 VerifyOrReset();
 
             if (app != null && app.IsClearViewLatched) return;
+
+            if (studyPlacement != null && studyPlacement.IsPlacementActive)
+            {
+                ReadKeyboardPlacement(keyboard);
+                return;
+            }
 
             if (keyboard.iKey.wasPressedThisFrame) chooser?.Toggle();
             if (keyboard.enterKey.wasPressedThisFrame && chooser != null && chooser.IsVisible) chooser.Choose();
@@ -363,6 +385,91 @@ namespace GroundglassAtelier.Demo
                     nextLeftAdjustmentTime = Time.unscaledTime + 0.22f;
                 }
             }
+        }
+
+        private void ReadPlacementControls(
+            XRInputDevice right,
+            XRInputDevice left,
+            bool fixPressed,
+            bool beginAgainPressed,
+            bool cancelPressed,
+            bool fineAdjustment)
+        {
+            if (fixPressed)
+            {
+                studyPlacement.FixPosition();
+                return;
+            }
+            if (beginAgainPressed) studyPlacement.BeginAgain();
+            if (cancelPressed)
+            {
+                studyPlacement.Cancel();
+                return;
+            }
+
+            if (right.TryGetFeatureValue(XRCommonUsages.primary2DAxis, out var moveAxis) &&
+                moveAxis.sqrMagnitude > 0.30f &&
+                Time.unscaledTime >= nextRightAdjustmentTime)
+            {
+                var step = fineAdjustment ? 0.002f : 0.01f;
+                studyPlacement.Move(new Core.Domain.Geometry.Vec2(
+                    moveAxis.x * step,
+                    moveAxis.y * step));
+                nextRightAdjustmentTime = Time.unscaledTime + (fineAdjustment ? 0.10f : 0.08f);
+            }
+
+            if (left.TryGetFeatureValue(XRCommonUsages.primary2DAxis, out var shapeAxis) &&
+                shapeAxis.sqrMagnitude > 0.30f &&
+                Time.unscaledTime >= nextLeftAdjustmentTime)
+            {
+                if (Mathf.Abs(shapeAxis.y) >= Mathf.Abs(shapeAxis.x))
+                {
+                    var multiplier = fineAdjustment
+                        ? (shapeAxis.y > 0f ? 1.01d : 0.99d)
+                        : (shapeAxis.y > 0f ? 1.05d : 0.95d);
+                    studyPlacement.Scale(multiplier);
+                }
+                else
+                {
+                    var degrees = fineAdjustment ? 0.5d : 2.5d;
+                    studyPlacement.Rotate(shapeAxis.x > 0f ? -degrees : degrees);
+                }
+                nextLeftAdjustmentTime = Time.unscaledTime + (fineAdjustment ? 0.12f : 0.10f);
+            }
+        }
+
+        private void ReadKeyboardPlacement(Keyboard keyboard)
+        {
+            if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            {
+                studyPlacement.FixPosition();
+                return;
+            }
+            if (keyboard.backspaceKey.wasPressedThisFrame) studyPlacement.BeginAgain();
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                studyPlacement.Cancel();
+                return;
+            }
+
+            var fine = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+            var move = fine ? 0.002d : 0.01d;
+            if (keyboard.leftArrowKey.wasPressedThisFrame)
+                studyPlacement.Move(new Core.Domain.Geometry.Vec2(-move, 0d));
+            if (keyboard.rightArrowKey.wasPressedThisFrame)
+                studyPlacement.Move(new Core.Domain.Geometry.Vec2(move, 0d));
+            if (keyboard.upArrowKey.wasPressedThisFrame)
+                studyPlacement.Move(new Core.Domain.Geometry.Vec2(0d, move));
+            if (keyboard.downArrowKey.wasPressedThisFrame)
+                studyPlacement.Move(new Core.Domain.Geometry.Vec2(0d, -move));
+            if (keyboard.equalsKey.wasPressedThisFrame)
+                studyPlacement.Scale(fine ? 1.01d : 1.05d);
+            if (keyboard.minusKey.wasPressedThisFrame)
+                studyPlacement.Scale(fine ? 0.99d : 0.95d);
+            if (keyboard.qKey.wasPressedThisFrame)
+                studyPlacement.Rotate(fine ? 0.5d : 2.5d);
+            if (keyboard.eKey.wasPressedThisFrame)
+                studyPlacement.Rotate(fine ? -0.5d : -2.5d);
         }
 
         private void AdjustLayer(float delta)

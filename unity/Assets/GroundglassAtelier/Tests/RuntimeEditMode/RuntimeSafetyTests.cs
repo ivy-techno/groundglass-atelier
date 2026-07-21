@@ -337,6 +337,26 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
         }
 
         [Test]
+        public void PreparedFixtureStagesInFrontOfHeadWhenAlignmentIsConfirmed()
+        {
+            var ground = Own(new GameObject("Ground Visual")).AddComponent<RegisteredGroundVisual>();
+            var head = Own(new GameObject("Head")).transform;
+            head.SetPositionAndRotation(
+                new Vector3(1f, 1.60f, 2f),
+                Quaternion.Euler(0f, 90f, 0f));
+            var app = Own(new GameObject("App")).AddComponent<GroundglassAppController>();
+            app.Initialize(ground, null, null, head);
+            app.SetPreparedGround(Vector3.zero, Quaternion.identity, new Vector2(0.42f, 0.594f));
+            app.SetTrackingSafety(true, "test tracking");
+
+            Assert.That(app.ConfirmRegistrationAfterTracking(), Is.True);
+            Assert.That(app.GroundTransform.position.x, Is.EqualTo(2.45f).Within(0.001f));
+            Assert.That(app.GroundTransform.position.y, Is.EqualTo(1.34f).Within(0.001f));
+            Assert.That(app.GroundTransform.position.z, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(Vector3.Dot(app.GroundTransform.forward, Vector3.right), Is.GreaterThan(0.999f));
+        }
+
+        [Test]
         public void AspectFillPreservesA1AndCropsMismatchedReferenceWithoutStretching()
         {
             var a1 = RegisteredGroundVisual.CalculateAspectFillUv(new Vector2(0.84f, 0.594f), 512, 362);
@@ -373,6 +393,88 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
             app.SetLayerState("lucida", true, 0f);
             Assert.That(ground.LucidaOpacity, Is.Zero);
             Assert.That(ground.ContourStrength, Is.Zero);
+        }
+
+        [Test]
+        public void RuntimePlacementFitsLandscapeStudyInsideA2PortraitAndFixesPosition()
+        {
+            var ground = Own(new GameObject("Ground Visual")).AddComponent<RegisteredGroundVisual>();
+            var app = Own(new GameObject("App")).AddComponent<GroundglassAppController>();
+            app.Initialize(ground, null, null, null);
+            app.SetPreparedGround(Vector3.zero, Quaternion.identity, new Vector2(0.42f, 0.594f));
+            app.SetTrackingSafety(true, "test tracking");
+            Assert.That(app.ConfirmRegistrationAfterTracking(), Is.True);
+
+            var controller = Own(new GameObject("Placement")).AddComponent<StudyPlacementRuntimeController>();
+            controller.Initialize(app, ground, null, 7360, 4912);
+
+            Assert.That(controller.BeginOrEditPlacement(), Is.True);
+            Assert.That(controller.IsPlacementActive, Is.True);
+            Assert.That(ground.IsStudyPlacementActive, Is.True);
+            Assert.That(app.EffectiveVeilOpacity, Is.EqualTo(0.75f).Within(0.001f));
+            Assert.That(ground.StudyDimensionsMetres.x, Is.EqualTo(0.42f * 0.84f).Within(0.0001f));
+            Assert.That(
+                ground.StudyDimensionsMetres.x / ground.StudyDimensionsMetres.y,
+                Is.EqualTo(7360f / 4912f).Within(0.0001f));
+
+            Assert.That(controller.Move(new Core.Domain.Geometry.Vec2(0.01d, -0.02d)), Is.True);
+            Assert.That(controller.Scale(1.05d), Is.True);
+            Assert.That(controller.Rotate(2.5d), Is.True);
+            Assert.That(controller.FixPosition(), Is.True);
+            Assert.That(controller.IsPlacementActive, Is.False);
+            Assert.That(controller.HasFixedPlacement, Is.True);
+            Assert.That(controller.Placement.IsFixed, Is.True);
+            Assert.That(ground.StudyRotationDegrees, Is.EqualTo(2.5f).Within(0.001f));
+        }
+
+        [Test]
+        public void CancellingRuntimePlacementEditRestoresFixedTransform()
+        {
+            var ground = Own(new GameObject("Ground Visual")).AddComponent<RegisteredGroundVisual>();
+            var app = Own(new GameObject("App")).AddComponent<GroundglassAppController>();
+            app.Initialize(ground, null, null, null);
+            app.SetPreparedGround(Vector3.zero, Quaternion.identity, new Vector2(0.42f, 0.594f));
+            app.SetTrackingSafety(true, "test tracking");
+            app.ConfirmRegistrationAfterTracking();
+
+            var controller = Own(new GameObject("Placement")).AddComponent<StudyPlacementRuntimeController>();
+            controller.Initialize(app, ground, null, 7360, 4912);
+            controller.BeginOrEditPlacement();
+            controller.Move(new Core.Domain.Geometry.Vec2(0.015d, 0.01d));
+            controller.FixPosition();
+            var fixedCentre = controller.Placement.Center;
+
+            Assert.That(controller.BeginOrEditPlacement(), Is.True);
+            controller.Move(new Core.Domain.Geometry.Vec2(-0.03d, 0.02d));
+            Assert.That(controller.Cancel(), Is.True);
+
+            Assert.That(controller.IsPlacementActive, Is.False);
+            Assert.That(controller.Placement.IsFixed, Is.True);
+            Assert.That(controller.Placement.Center, Is.EqualTo(fixedCentre));
+            Assert.That(ground.StudyCentreMetres.x, Is.EqualTo((float)fixedCentre.X).Within(0.0001f));
+            Assert.That(ground.StudyCentreMetres.y, Is.EqualTo((float)fixedCentre.Y).Within(0.0001f));
+        }
+
+        [Test]
+        public void RegisteredGroundPlacementPreservesPhysicalGroundTransform()
+        {
+            var ground = Own(new GameObject("Ground Visual")).AddComponent<RegisteredGroundVisual>();
+            ground.SetDimensions(new Vector2(0.42f, 0.594f));
+            ground.SetStudyPlacement(
+                new Vector2(0.10f, 0.20f),
+                new Vector2(0.25f, 0.15f),
+                12f);
+
+            Assert.That(ground.transform.localPosition, Is.EqualTo(Vector3.zero));
+            Assert.That(ground.transform.localRotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(ground.StudyCentreMetres.x, Is.EqualTo(0.10f).Within(0.0001f));
+            Assert.That(ground.StudyCentreMetres.y, Is.EqualTo(0.20f).Within(0.0001f));
+            Assert.That(ground.StudyRotationDegrees, Is.EqualTo(12f).Within(0.001f));
+
+            ground.ClearStudyPlacement();
+            Assert.That(ground.IsStudyPlacementActive, Is.False);
+            Assert.That(ground.transform.localPosition, Is.EqualTo(Vector3.zero));
+            Assert.That(ground.transform.localRotation, Is.EqualTo(Quaternion.identity));
         }
 
         private GroundglassAppController CreateApp()
