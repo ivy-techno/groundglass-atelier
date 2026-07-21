@@ -11,12 +11,12 @@ namespace GroundglassAtelier.Tests.EditMode
         {
             var session = AtelierSession.AtThreshold()
                 .EnterAtelier()
-                .ChooseStudy("zindel-demo")
+                .ChooseStudy("owner-landscape-demo")
                 .FixPosition()
                 .ClearView();
 
             Assert.That(session.InterfaceState, Is.EqualTo(AtelierInterfaceState.WorkingView));
-            Assert.That(session.ActiveStudyId, Is.EqualTo("zindel-demo"));
+            Assert.That(session.ActiveStudyId, Is.EqualTo("owner-landscape-demo"));
             Assert.That(session.HasFixedPlacement, Is.True);
             Assert.That(session.ControlsVisible, Is.False);
 
@@ -30,7 +30,7 @@ namespace GroundglassAtelier.Tests.EditMode
         {
             var fixedSession = AtelierSession.AtThreshold()
                 .EnterAtelier()
-                .ChooseStudy("zindel-demo")
+                .ChooseStudy("owner-landscape-demo")
                 .FixPosition();
 
             var editing = fixedSession.EditPlacement();
@@ -41,7 +41,7 @@ namespace GroundglassAtelier.Tests.EditMode
             var cancelled = editing.CancelPlacement();
             Assert.That(cancelled.InterfaceState, Is.EqualTo(AtelierInterfaceState.WorkingView));
             Assert.That(cancelled.HasFixedPlacement, Is.True);
-            Assert.That(cancelled.ActiveStudyId, Is.EqualTo("zindel-demo"));
+            Assert.That(cancelled.ActiveStudyId, Is.EqualTo("owner-landscape-demo"));
         }
 
         [Test]
@@ -49,13 +49,13 @@ namespace GroundglassAtelier.Tests.EditMode
         {
             var editing = AtelierSession.AtThreshold()
                 .EnterAtelier()
-                .ChooseStudy("zindel-demo")
+                .ChooseStudy("owner-landscape-demo")
                 .FixPosition()
                 .EditPlacement();
 
             var restarted = editing.BeginAgain();
             Assert.That(restarted.InterfaceState, Is.EqualTo(AtelierInterfaceState.Placement));
-            Assert.That(restarted.ActiveStudyId, Is.EqualTo("zindel-demo"));
+            Assert.That(restarted.ActiveStudyId, Is.EqualTo("owner-landscape-demo"));
             Assert.That(restarted.HasFixedPlacement, Is.False);
             Assert.That(restarted.EditingFixedPlacement, Is.False);
         }
@@ -65,7 +65,7 @@ namespace GroundglassAtelier.Tests.EditMode
         {
             var working = AtelierSession.AtThreshold()
                 .EnterAtelier()
-                .ChooseStudy("zindel-demo")
+                .ChooseStudy("owner-landscape-demo")
                 .FixPosition()
                 .ClearView();
 

@@ -121,6 +121,83 @@ namespace GroundglassAtelier.Presentation.Runtime
         }
     }
 
+    public static class RectangularCornerSnapper
+    {
+        public static bool TryPredict(
+            IReadOnlyList<Vector3> firstThree,
+            Vector2 declaredDimensions,
+            out Vector3[] snappedCorners,
+            out string failure)
+        {
+            snappedCorners = null;
+            failure = string.Empty;
+            if (firstThree == null || firstThree.Count != 3)
+            {
+                failure = "Three ordered corners are required before the final corner can snap.";
+                return false;
+            }
+            if (declaredDimensions.x <= 0f || declaredDimensions.y <= 0f)
+            {
+                failure = "Declared ground dimensions are required for rectangular corner snapping.";
+                return false;
+            }
+
+            var topDirection = firstThree[1] - firstThree[0];
+            var downHint = firstThree[2] - firstThree[1];
+            if (topDirection.sqrMagnitude < 0.0001f || downHint.sqrMagnitude < 0.0001f)
+            {
+                failure = "The first three marks are too close together to establish the ground.";
+                return false;
+            }
+
+            var right = topDirection.normalized;
+            var down = downHint - right * Vector3.Dot(downHint, right);
+            if (down.sqrMagnitude < 0.0001f)
+            {
+                failure = "The first three marks do not establish two distinct ground edges.";
+                return false;
+            }
+            down.Normalize();
+
+            var topLeft = firstThree[0];
+            var topRight = topLeft + right * declaredDimensions.x;
+            var bottomRight = topRight + down * declaredDimensions.y;
+            var bottomLeft = topLeft + down * declaredDimensions.y;
+            snappedCorners = new[] { topLeft, topRight, bottomRight, bottomLeft };
+            return true;
+        }
+
+        public static bool TryComplete(
+            IReadOnlyList<Vector3> firstThree,
+            Vector3 observedFourth,
+            Vector2 declaredDimensions,
+            float maximumSnapDistanceMetres,
+            out Vector3[] snappedCorners,
+            out float maximumObservedDeviationMetres,
+            out string failure)
+        {
+            maximumObservedDeviationMetres = 0f;
+            if (!TryPredict(firstThree, declaredDimensions, out snappedCorners, out failure))
+                return false;
+
+            maximumObservedDeviationMetres = Mathf.Max(
+                Vector3.Distance(firstThree[1], snappedCorners[1]),
+                Mathf.Max(
+                    Vector3.Distance(firstThree[2], snappedCorners[2]),
+                    Vector3.Distance(observedFourth, snappedCorners[3])));
+            if (maximumObservedDeviationMetres > Mathf.Max(0.001f, maximumSnapDistanceMetres))
+            {
+                failure =
+                    $"The probe is {maximumObservedDeviationMetres * 1000f:0} mm from the rectangular guide. Move it toward the red target and try again.";
+                snappedCorners = null;
+                return false;
+            }
+
+            failure = string.Empty;
+            return true;
+        }
+    }
+
     /// <summary>
     /// Guides a rectangular ground capture from the right-controller contact probe
     /// while Clear View is latched. Corners are TL, TR, BR, BL. Each press samples
@@ -142,6 +219,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         [SerializeField, Range(0.12f, 0.5f)] private float stableSampleWindowSeconds = 0.22f;
         [SerializeField, Range(3, 30)] private int minimumStableSamples = 6;
         [SerializeField, Range(0.002f, 0.025f)] private float maximumContactJitterMetres = 0.008f;
+        [SerializeField, Range(0.02f, 0.12f)] private float maximumCornerSnapDistanceMetres = 0.075f;
 
         private readonly List<Vector3> corners = new List<Vector3>(4);
         private readonly List<Vector3> contactSamples = new List<Vector3>(32);
@@ -156,6 +234,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         private LineRenderer reviewLine;
         private Material markerMaterial;
         private Material reviewMaterial;
+        private float lastCornerSnapDeviationMetres;
 
         public int CapturedCornerCount => corners.Count;
         public string NextCornerName => corners.Count < CornerNames.Length ? CornerNames[corners.Count] : string.Empty;
@@ -203,6 +282,7 @@ namespace GroundglassAtelier.Presentation.Runtime
 
             if (!app.BeginPhysicalGroundCapture()) return false;
             corners.Clear();
+            lastCornerSnapDeviationMetres = 0f;
             HideReview();
             EnsureCaptureVisuals();
             SetCornerMarkersVisible();
@@ -360,12 +440,35 @@ namespace GroundglassAtelier.Presentation.Runtime
 
         private void AcceptContact(StableContactEstimate estimate)
         {
-            corners.Add(estimate.Position);
+            if (corners.Count == 3)
+            {
+                if (!RectangularCornerSnapper.TryComplete(
+                        corners,
+                        estimate.Position,
+                        declaredDimensionsMetres,
+                        maximumCornerSnapDistanceMetres,
+                        out var snappedCorners,
+                        out lastCornerSnapDeviationMetres,
+                        out var snapFailure))
+                {
+                    Report(snapFailure + " The bottom-left mark remains active.");
+                    return;
+                }
+
+                corners.Clear();
+                corners.AddRange(snappedCorners);
+            }
+            else
+            {
+                corners.Add(estimate.Position);
+            }
             SetCornerMarkersVisible();
             SendCaptureHaptic();
             if (corners.Count < 4)
             {
-                Report($"Captured {CornerNames[corners.Count - 1]} ({estimate.MaximumDeviationMetres * 1000f:0.0} mm movement). Touch {NextCornerName} and press A.");
+                Report(corners.Count == 3
+                    ? $"Captured bottom-right ({estimate.MaximumDeviationMetres * 1000f:0.0} mm movement). Move the probe to the red bottom-left target and press A; the final corner will snap square."
+                    : $"Captured {CornerNames[corners.Count - 1]} ({estimate.MaximumDeviationMetres * 1000f:0.0} mm movement). Touch {NextCornerName} and press A.");
                 return;
             }
 
@@ -388,7 +491,7 @@ namespace GroundglassAtelier.Presentation.Runtime
             Stage = GroundCaptureStage.Reviewing;
             var widthResidual = Mathf.Abs(solved.MeasuredDimensions.x - solved.AppliedDimensions.x) * 1000f;
             var heightResidual = Mathf.Abs(solved.MeasuredDimensions.y - solved.AppliedDimensions.y) * 1000f;
-            Report($"CHECK THE RED BOUNDARY — plane {solved.PlanarityErrorMetres * 1000f:0.0} mm; size residual {widthResidual:0.0}/{heightResidual:0.0} mm. Menu accepts; X retakes the last corner.");
+            Report($"CHECK THE RED BOUNDARY — final corner snapped from {lastCornerSnapDeviationMetres * 1000f:0} mm; plane {solved.PlanarityErrorMetres * 1000f:0.0} mm; size residual {widthResidual:0.0}/{heightResidual:0.0} mm. Menu accepts; X retakes the last corner.");
         }
 
         private bool TryReadContact(out Vector3 contact)
@@ -494,7 +597,14 @@ namespace GroundglassAtelier.Presentation.Runtime
             EnsureCaptureVisuals();
             if (probeObject == null) return;
             probeObject.SetActive(available && IsCaptureActive && !IsReviewPending);
-            if (available) probeObject.transform.position = contact;
+            if (available)
+            {
+                probeObject.transform.position =
+                    TryGetSnappedFourthTarget(out var target) &&
+                    Vector3.Distance(contact, target) <= maximumCornerSnapDistanceMetres
+                        ? target
+                        : contact;
+            }
         }
 
         private void SetCornerMarkersVisible()
@@ -502,10 +612,32 @@ namespace GroundglassAtelier.Presentation.Runtime
             EnsureCaptureVisuals();
             for (var index = 0; index < cornerMarkers.Count; index++)
             {
-                var visible = index < corners.Count && IsCaptureActive;
+                var snapTarget = Vector3.zero;
+                var isSnapTarget = index == 3 && corners.Count == 3 &&
+                                   TryGetSnappedFourthTarget(out snapTarget);
+                var visible = (index < corners.Count || isSnapTarget) && IsCaptureActive;
                 cornerMarkers[index].SetActive(visible);
-                if (visible) cornerMarkers[index].transform.position = corners[index];
+                if (!visible) continue;
+                cornerMarkers[index].transform.position = isSnapTarget ? snapTarget : corners[index];
+                cornerMarkers[index].transform.localScale = Vector3.one * (isSnapTarget ? 0.032f : 0.018f);
             }
+        }
+
+        private bool TryGetSnappedFourthTarget(out Vector3 target)
+        {
+            target = default;
+            if (corners.Count != 3 ||
+                !RectangularCornerSnapper.TryPredict(
+                    corners,
+                    declaredDimensionsMetres,
+                    out var predicted,
+                    out _))
+            {
+                return false;
+            }
+
+            target = predicted[3];
+            return true;
         }
 
         private void SetCaptureVisualsActive(bool active)

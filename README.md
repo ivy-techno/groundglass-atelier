@@ -29,13 +29,19 @@ This choice protects the physical-surface workflow, Veil, Show Study, Clear View
 
 ## Current status
 
-The Quest-first runtime is implemented: device-neutral Study and calibration domains, deterministic Veil and Clear View state, persistence codecs, Quest OpenXR/passthrough/tracking adapters, guided controller-tip four-corner capture and rectangular-ground validation, registered optical rendering, a mural mapping fixture, Return-to-Mark guidance, controller and keyboard controls, deterministic Demo Mode, and a server-side GPT-5.6 observational-guide boundary with local fallback. Editable Study placement, runtime persistence UI, real mural crop/scale, and full physical acceptance remain later work.
+The current source snapshot is `0.1.16` (Android version code `17`). It includes the owner-provided national-park Study, enlarged EB Garamond typography, the restrained atelier palette and ruled dividers, Tools/Instrument Notes, adaptive mural-grid guidance, rectangular-corner snapping, bounded Study scaling, fixed placement state, Veil, Show Study, Clear View, placement editing, and recovery paths. The last installed device build is `0.1.15` (version code `16`); the `0.1.16` source still requires one final Quest 3 installation and physical acceptance pass.
 
-Version `0.1.4` adds a landscape Frozen reference photographed by Bailey Zindel and used under the Unsplash License, non-destructive reference-orientation handling, an A2 portrait (420 × 594 mm) room-test registration preset, and clean-cache Quest builds. The bundled source pixels remain unchanged; attribution, source URL, asset hash, and licence record are captured in `docs/DEMO.md`.
+Use [RELEASE_READINESS.md](RELEASE_READINESS.md) for the current handoff status and claims boundary. The historical build records below remain useful evidence, but they are not the status of the current source tree.
+
+The Quest-first runtime is implemented: device-neutral Study and calibration domains, deterministic Veil and Clear View state, persistence codecs, Quest OpenXR/passthrough/tracking adapters, guided controller-tip four-corner capture and rectangular-ground validation, registered optical rendering, a mural mapping fixture, Return-to-Mark guidance, controller and keyboard controls, deterministic Demo Mode, and a server-side GPT-5.6 observational-guide boundary with local fallback. Runtime persistence UI, local image import, real mural crop/scale, and full physical acceptance remain later work; the current source-side placement and recovery foundations are covered in the release-readiness page.
+
+Historical baseline `0.1.4` added a landscape Frozen reference photographed by Bailey Zindel and used under the Unsplash License, non-destructive reference-orientation handling, an A2 portrait (420 × 594 mm) room-test registration preset, and clean-cache Quest builds. That build’s asset provenance is retained in `docs/DEMO.md`; the current source reference is documented below.
 
 Unity `6000.3.17f1` produced the 98,241,520-byte debug-signed ARM64 IL2CPP `0.1.4` APK on 2026-07-21 after **53/53 Unity EditMode tests** passed. Its SHA-256 is `D6595440F1D78365DF75AEEA89AEFF199C932F7E5D7FD7D08241E7F642C1DB28`. It installed and launched on the owner's Quest 3. The owner observed passthrough, safety entry, the Tools list, the upright Bailey Zindel Study, A2 portrait Set Ground instructions, the red probe, cancellation, and explicit restore. Complete four-corner capture, placement accuracy, Veil/Show Study device behaviour, lifecycle recovery, frame timing, and a ten-minute drawing session remain unaccepted.
 
 The first post-baseline foundation batch adds pure-C# models for the four-state MVP journey and aspect-preserving editable Study placement. Unity passed **64/64 EditMode tests** with no C# compiler errors or warnings and built a 98,293,516-byte v2 debug-signed APK with SHA-256 `DFEF013555CA5EBC7B4660377134C78C1051C32A43909A0B1ABC51F63BDA12A0`. This newer artifact has not been installed or device-smoked because the new models are not yet connected to runtime presentation or input.
+
+The current source replaces the earlier Bailey Zindel / Unsplash demonstration with an owner-provided national-park landscape photograph. Its provenance, permission boundary and checksum are recorded in `docs/DEMO.md`; the earlier placeholder is no longer part of the active project materials.
 
 Unity `6000.3.17f1` produced the debug-signed ARM64 IL2CPP Quest build `0.1.2` on 2026-07-21 after **48/48 Unity EditMode tests** passed. Its SHA-256 is `91A5C814405AEB6E794AEF7C60CDC79103BE7756EA5DCFB99B8A7005F367EAE2`. That exact APK installed and launched on the owner's Meta Quest 3. The owner observed compositor passthrough, accepted the startup safety gate with A, entered Clear View with B, and restored the Direct View panel with A. This is limited device-smoke evidence only: physical Set Ground accuracy, pause/sleep/recenter, controller reconnect, 72 Hz frame timing, thermals, recording, and casting remain unaccepted.
 
@@ -75,13 +81,22 @@ The first accepted Quest build must demonstrate:
 
 ## Documentation
 
+- [Judging committee guide](JUDGING_COMMITTEE_GUIDE.md) — start here for the complete project summary, workflow, evidence, historical rationale, limitations, and review sequence.
+- [Release readiness](RELEASE_READINESS.md) — current source/build status, final Quest gate, evidence requirements, and claims boundary.
+- [Final three-hour run sheet](FINAL_THREE_HOURS.md) — freeze, app decision, video export and upload order.
 - [Product](docs/PRODUCT.md) — product intent, artist journey, optical modes, language, and experience boundaries.
 - [Architecture](docs/ARCHITECTURE.md) — system boundaries, transforms, state, adapters, rendering, and failure behaviour.
 - [Instruments](docs/INSTRUMENTS.md) — Quest, iPhone, glasses, direct work, and handoff.
 - [Capabilities](docs/CAPABILITIES.md) — feature-level capability model and honest prototype matrix.
 - [Decisions](docs/DECISIONS.md) — accepted decisions, assumptions, risks, and fallbacks.
 - [Demo](docs/DEMO.md) — deterministic Demo Mode, staging, preflight, reset, and rehearsal.
+- [Controls](docs/CONTROLS.md) — complete Quest controller reference and contextual interaction rules.
+- [Instrument Notes](docs/INSTRUMENT_NOTES.md) — beginner definitions, historical periods, working settings, sources, and image policy.
+- [Tool study graphics](docs/reference/tool-cards/README.md) — proof-of-concept visual cards for each instrument and workflow stage.
+- [Museum reference shelf](docs/reference/museum/README.md) — source register and rights-aware image intake archive.
 - [Video script](docs/VIDEO_SCRIPT.md) — two-minute submission narrative and capture plan.
+- [Film concept frames](docs/reference/film/concept-frames/README.md) — labelled AI visualisations for garden passthrough and overlay sequences.
+- [Script stills](docs/reference/film/script-stills/README.md) — first batch of exact title cards and simulated instrument frames for the film.
 - [Testing](docs/TESTING.md) — automated, physical, safety, privacy, and competition acceptance gates.
 - [Privacy](docs/PRIVACY.md) — local-first data handling, permissions, recording, and GPT consent.
 - [Roadmap](docs/ROADMAP.md) — staged delivery and the gates for any later platform breadth.
@@ -133,6 +148,10 @@ Shared domain and application code must not depend on Unity, OpenXR, or Meta typ
 The editor, resolved package lock, Android SDK 36, NDK r27c, OpenJDK 17.0.18, debug signing certificate, APK manifest, and checksum are captured by the desktop build evidence. Quest OS and all physical-device evidence must still be captured by the first accepted device run. “Latest” is not a reproducible version.
 
 ## Development rule
+
+## How Codex and GPT-5.6 were used
+
+Codex and GPT-5.6 supported software implementation, architecture, debugging, interaction design, UX language, design-system development, historical framing, documentation, and iterative critique. They did not make artistic decisions autonomously. The artist directed the concept, evaluated the build, selected the Study, and made the final product and presentation decisions.
 
 Work in small, runnable increments. At every stage:
 

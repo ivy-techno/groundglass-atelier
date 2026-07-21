@@ -21,6 +21,20 @@ namespace GroundglassAtelier.Presentation.Rendering
         private int activeSection = -1;
         private float opacity;
 
+        public int Columns => columns;
+        public int Rows => rows;
+
+        public static Vector2Int CalculateBalancedGrid(Vector2 sizeMetres)
+        {
+            var width = Mathf.Max(0.001f, sizeMetres.x);
+            var height = Mathf.Max(0.001f, sizeMetres.y);
+            var landscapeScore = Mathf.Abs(Mathf.Log((width / 3f) / (height / 2f)));
+            var portraitScore = Mathf.Abs(Mathf.Log((width / 2f) / (height / 3f)));
+            return landscapeScore <= portraitScore
+                ? new Vector2Int(3, 2)
+                : new Vector2Int(2, 3);
+        }
+
         private void Awake()
         {
             CreateLayer("Mural Grid", out gridMesh, out gridRenderer, out gridMaterial);
@@ -151,4 +165,3 @@ namespace GroundglassAtelier.Presentation.Rendering
         }
     }
 }
-

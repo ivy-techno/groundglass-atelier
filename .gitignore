@@ -38,6 +38,7 @@ work/
 # Local studies, references, credentials, and guide service state
 local-studies/
 local-references/
+docs/reference/demo-assets/quarantine/
 .env
 .env.*
 !.env.example

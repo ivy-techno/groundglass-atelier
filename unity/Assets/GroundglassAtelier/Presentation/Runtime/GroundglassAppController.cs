@@ -18,6 +18,9 @@ namespace GroundglassAtelier.Presentation.Runtime
     [DisallowMultipleComponent]
     public sealed class GroundglassAppController : MonoBehaviour, IAtelierCommandSink
     {
+        private const float PreparedFixtureDistanceMetres = 1.45f;
+        private const float PreparedFixtureVerticalOffsetMetres = -0.05f;
+
         [SerializeField] private RegisteredGroundVisual registeredGround;
         [SerializeField] private ObscuraGuideVisual obscuraGuides;
         [SerializeField] private MuralSectionVisual muralSections;
@@ -30,6 +33,8 @@ namespace GroundglassAtelier.Presentation.Runtime
         private bool claudeEnabled;
         private bool muralEnabled;
         private int activeMuralSection = -1;
+        private int muralColumns = 2;
+        private int muralRows = 3;
         private float lucidaOpacity = 0.28f;
         private float obscuraOpacity = 0.55f;
         private float claudeOpacity = 0.32f;
@@ -57,6 +62,8 @@ namespace GroundglassAtelier.Presentation.Runtime
         public bool IsVeilPaused => veil != null && veil.Snapshot.State == VeilState.Paused;
         public bool IsVeilFading => veil != null && veil.Snapshot.State == VeilState.Fading;
         public int ActiveMuralSection => activeMuralSection;
+        public int MuralColumns => muralColumns;
+        public int MuralRows => muralRows;
         public bool PreciseOverlayAllowed => preciseOverlayAllowed;
         public bool IsClearViewLatched => userClearViewLatched || !preciseOverlayAllowed;
         public string TrackingStateLabel => trackingStateLabel;
@@ -132,7 +139,10 @@ namespace GroundglassAtelier.Presentation.Runtime
             groundRoot.SetPositionAndRotation(centre, orientation);
             registeredGround.SetDimensions(dimensions);
             obscuraGuides?.Configure(dimensions, 0.5f, 3, 3, true, true, true, true);
-            muralSections?.Configure(dimensions, 3, 2);
+            var muralGrid = MuralSectionVisual.CalculateBalancedGrid(dimensions);
+            muralColumns = muralGrid.x;
+            muralRows = muralGrid.y;
+            muralSections?.Configure(dimensions, muralColumns, muralRows);
         }
 
         public bool TrySetGroundFromCorners(Vector3[] corners, Vector2 declaredDimensions, out string failure)
@@ -250,7 +260,9 @@ namespace GroundglassAtelier.Presentation.Runtime
         public void SetMuralState(bool enabled, int activeSection)
         {
             muralEnabled = enabled;
-            activeMuralSection = enabled ? activeSection : -1;
+            activeMuralSection = enabled
+                ? Mathf.Clamp(activeSection, -1, muralColumns * muralRows - 1)
+                : -1;
             muralSections?.SetActiveSection(activeMuralSection);
             ApplyVisualState();
         }
@@ -357,7 +369,10 @@ namespace GroundglassAtelier.Presentation.Runtime
             var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
             if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward;
             forward.Normalize();
-            var centre = head.position + forward * 1.45f - Vector3.up * 0.26f;
+            var centre =
+                head.position +
+                forward * PreparedFixtureDistanceMetres +
+                Vector3.up * PreparedFixtureVerticalOffsetMetres;
             var orientation = Quaternion.LookRotation(forward, Vector3.up);
             ApplyGround(centre, orientation, preparedFixtureDimensions);
         }

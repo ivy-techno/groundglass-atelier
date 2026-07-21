@@ -3,6 +3,7 @@
   "rootNamespace": "GroundglassAtelier.Adapters.Quest.Editor",
   "references": [
     "GroundglassAtelier.Adapters.Quest",
+    "Unity.TextMeshPro",
     "Unity.XR.Management",
     "Unity.XR.Management.Editor",
     "Unity.XR.OpenXR"

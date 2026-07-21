@@ -124,10 +124,32 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
             });
 
             Assert.That(status.TitleText, Is.EqualTo("Groundglass Atelier  /  Tools"));
-            Assert.That(status.BodyText, Does.Contain("Place Study  —"));
+            Assert.That(status.BodyText, Does.Contain("Place Study  \u2014"));
             Assert.That(status.BodyText, Does.Contain("Move, scale and rotate the Study."));
+            Assert.That(status.BodyText, Does.Contain("Left stick Browse"));
             Assert.That(status.BodyText, Does.Not.Contain("Touch the red probe"));
             Assert.That(status.BodyText.Split('\n').Length, Is.LessThanOrEqualTo(10));
+            Assert.That(status.TitlePivot, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(status.BodyPivot, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(status.TitleFontSize, Is.GreaterThanOrEqualTo(195f));
+            Assert.That(status.BodyFontSize, Is.GreaterThanOrEqualTo(160f));
+            Assert.That(status.PanelLocalPosition.x, Is.InRange(0.04f, 0.12f));
+
+            status.SetInstrumentMenu(false, 0, new string[0]);
+            Assert.That(status.PanelLocalPosition.x, Is.Zero.Within(0.001f));
+            Assert.That(status.BodyFontSize, Is.GreaterThanOrEqualTo(150f));
+
+            Assert.That(InstrumentNotesCatalog.TryGet(InstrumentChoice.CameraLucida, out var note), Is.True);
+            status.ShowInstrumentNote(note);
+            Assert.That(status.TitleText, Does.StartWith("Notes  /  Camera Lucida"));
+            Assert.That(status.BodyFontSize, Is.GreaterThanOrEqualTo(150f));
+            Assert.That(status.PanelLocalPosition.x, Is.InRange(0.04f, 0.12f));
+
+            status.SetInstrumentMenu(false, 0, new string[0]);
+            status.SetCurrentInstrument("Place Study");
+            Assert.That(status.BodyText, Does.Contain("Right stick Move"));
+            Assert.That(status.BodyText, Does.Contain("A Fix"));
+            Assert.That(status.BodyText, Does.Not.Contain("A Continue"));
         }
 
         [Test]
@@ -251,6 +273,54 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
         }
 
         [Test]
+        public void FourthGroundCornerSnapsToExactDeclaredRectangle()
+        {
+            var firstThree = new[]
+            {
+                new Vector3(0f, 0.594f, 1f),
+                new Vector3(0.425f, 0.596f, 1.004f),
+                new Vector3(0.432f, -0.006f, 0.996f)
+            };
+            var observedFourth = new Vector3(-0.018f, 0.012f, 1.008f);
+
+            Assert.That(RectangularCornerSnapper.TryComplete(
+                firstThree,
+                observedFourth,
+                new Vector2(0.42f, 0.594f),
+                0.075f,
+                out var snapped,
+                out var deviation,
+                out var failure), Is.True, failure);
+            Assert.That(Vector3.Distance(snapped[0], snapped[1]), Is.EqualTo(0.42f).Within(0.0001f));
+            Assert.That(Vector3.Distance(snapped[1], snapped[2]), Is.EqualTo(0.594f).Within(0.0001f));
+            Assert.That(Vector3.Dot(
+                (snapped[1] - snapped[0]).normalized,
+                (snapped[2] - snapped[1]).normalized), Is.Zero.Within(0.0001f));
+            Assert.That(deviation, Is.LessThan(0.075f));
+        }
+
+        [Test]
+        public void FourthGroundCornerRejectsProbeFarFromSnapTarget()
+        {
+            var firstThree = new[]
+            {
+                new Vector3(0f, 0.594f, 1f),
+                new Vector3(0.42f, 0.594f, 1f),
+                new Vector3(0.42f, 0f, 1f)
+            };
+
+            Assert.That(RectangularCornerSnapper.TryComplete(
+                firstThree,
+                new Vector3(-0.25f, 0f, 1f),
+                new Vector2(0.42f, 0.594f),
+                0.075f,
+                out _,
+                out _,
+                out var failure), Is.False);
+            Assert.That(failure, Does.Contain("red target"));
+        }
+
+        [Test]
         public void GuidedSetGround_BeginsInClearViewAndCanCancelSafely()
         {
             var app = CreateApp();
@@ -367,7 +437,7 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
             var head = Own(new GameObject("Head")).transform;
             head.SetPositionAndRotation(
                 new Vector3(1f, 1.60f, 2f),
-                Quaternion.Euler(0f, 90f, 0f));
+                Quaternion.Euler(25f, 90f, 0f));
             var app = Own(new GameObject("App")).AddComponent<GroundglassAppController>();
             app.Initialize(ground, null, null, head);
             app.SetPreparedGround(Vector3.zero, Quaternion.identity, new Vector2(0.42f, 0.594f));
@@ -375,9 +445,10 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
 
             Assert.That(app.ConfirmRegistrationAfterTracking(), Is.True);
             Assert.That(app.GroundTransform.position.x, Is.EqualTo(2.45f).Within(0.001f));
-            Assert.That(app.GroundTransform.position.y, Is.EqualTo(1.34f).Within(0.001f));
+            Assert.That(app.GroundTransform.position.y, Is.EqualTo(1.55f).Within(0.001f));
             Assert.That(app.GroundTransform.position.z, Is.EqualTo(2f).Within(0.001f));
             Assert.That(Vector3.Dot(app.GroundTransform.forward, Vector3.right), Is.GreaterThan(0.999f));
+            Assert.That(Vector3.Dot(app.GroundTransform.up, Vector3.up), Is.GreaterThan(0.999f));
         }
 
         [Test]
@@ -477,6 +548,83 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
             Assert.That(controller.Placement.Center, Is.EqualTo(fixedCentre));
             Assert.That(ground.StudyCentreMetres.x, Is.EqualTo((float)fixedCentre.X).Within(0.0001f));
             Assert.That(ground.StudyCentreMetres.y, Is.EqualTo((float)fixedCentre.Y).Within(0.0001f));
+        }
+
+        [Test]
+        public void RuntimeScaleStopsBeforeLandscapeStudyIsCroppedByA2Boundary()
+        {
+            var ground = Own(new GameObject("Ground Visual")).AddComponent<RegisteredGroundVisual>();
+            var app = Own(new GameObject("App")).AddComponent<GroundglassAppController>();
+            app.Initialize(ground, null, null, null);
+            app.SetPreparedGround(Vector3.zero, Quaternion.identity, new Vector2(0.42f, 0.594f));
+            app.SetTrackingSafety(true, "test tracking");
+            app.ConfirmRegistrationAfterTracking();
+
+            var controller = Own(new GameObject("Placement")).AddComponent<StudyPlacementRuntimeController>();
+            controller.Initialize(app, ground, null, 7360, 4912);
+            controller.BeginOrEditPlacement();
+            var fittedScale = controller.Placement.UniformScale;
+            var fittedSize = controller.Placement.Size;
+
+            Assert.That(controller.Scale(2d), Is.True);
+            Assert.That(controller.Placement.UniformScale, Is.EqualTo(fittedScale));
+            Assert.That(controller.Placement.Size, Is.EqualTo(fittedSize));
+            Assert.That(controller.Scale(0.9d), Is.True);
+            Assert.That(controller.Placement.UniformScale, Is.LessThan(fittedScale));
+        }
+
+        [Test]
+        public void MuralStickNavigationReachesEveryPortraitRowSpatially()
+        {
+            Assert.That(QuestDemoControls.CalculateMuralSection(0, 0, 1, 2, 3), Is.EqualTo(2));
+            Assert.That(QuestDemoControls.CalculateMuralSection(1, 0, 2, 2, 3), Is.EqualTo(5));
+            Assert.That(QuestDemoControls.CalculateMuralSection(4, 0, -1, 2, 3), Is.EqualTo(2));
+            Assert.That(QuestDemoControls.CalculateMuralSection(4, 1, 0, 2, 3), Is.EqualTo(5));
+            Assert.That(QuestDemoControls.CalculateMuralSection(2, -1, 0, 2, 3), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void MuralGridUsesNearSquareCellsForGroundOrientation()
+        {
+            Assert.That(
+                MuralSectionVisual.CalculateBalancedGrid(new Vector2(0.42f, 0.594f)),
+                Is.EqualTo(new Vector2Int(2, 3)));
+            Assert.That(
+                MuralSectionVisual.CalculateBalancedGrid(new Vector2(0.594f, 0.42f)),
+                Is.EqualTo(new Vector2Int(3, 2)));
+        }
+
+        [Test]
+        public void InstrumentNotesDistinguishDocumentedDatesFromLongTraditions()
+        {
+            Assert.That(InstrumentNotesCatalog.TryGet(InstrumentChoice.CameraLucida, out var lucida), Is.True);
+            Assert.That(lucida.Period, Does.Contain("1806"));
+            Assert.That(lucida.Definition, Does.Contain("prism"));
+
+            Assert.That(InstrumentNotesCatalog.TryGet(InstrumentChoice.CameraObscura, out var obscura), Is.True);
+            Assert.That(obscura.Period, Does.Contain("antiquity"));
+
+            Assert.That(InstrumentNotesCatalog.TryGet(InstrumentChoice.Mural, out var mural), Is.True);
+            Assert.That(mural.Period, Does.Contain("no single first-use year"));
+            Assert.That(string.IsNullOrEmpty(mural.SourceUrl), Is.False);
+        }
+
+        [Test]
+        public void InstrumentNoteReturnsToToolsWithoutChangingSelection()
+        {
+            var chooser = Own(new GameObject("Chooser")).AddComponent<InstrumentChooser>();
+            chooser.Initialize(null, null, null);
+            chooser.Toggle();
+            var selection = chooser.Selection;
+
+            chooser.ToggleNote();
+            Assert.That(chooser.IsShowingNote, Is.True);
+            chooser.Move(1);
+            Assert.That(chooser.Selection, Is.EqualTo(selection));
+
+            chooser.ToggleNote();
+            Assert.That(chooser.IsShowingNote, Is.False);
+            Assert.That(chooser.IsVisible, Is.True);
         }
 
         [Test]

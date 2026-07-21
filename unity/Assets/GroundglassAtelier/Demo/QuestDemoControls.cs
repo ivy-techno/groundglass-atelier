@@ -224,7 +224,7 @@ namespace GroundglassAtelier.Demo
 
         private void PreviousOrMove(int direction)
         {
-            if (chooser != null && chooser.IsVisible) chooser.Move(direction);
+            if (chooser != null && chooser.IsVisible) chooser.ToggleNote();
             else demo?.Previous();
         }
 
@@ -356,13 +356,16 @@ namespace GroundglassAtelier.Demo
             {
                 if (Mathf.Abs(rightStick.y) > 0.72f && Mathf.Abs(rightStick.y) >= Mathf.Abs(rightStick.x))
                 {
-                    AdjustLayer(rightStick.y > 0f ? 0.05f : -0.05f);
+                    if (chooser != null && chooser.CurrentChoice == InstrumentChoice.Mural)
+                        AdjustMuralSection(0, rightStick.y > 0f ? -1 : 1);
+                    else
+                        AdjustLayer(rightStick.y > 0f ? 0.05f : -0.05f);
                     nextRightAdjustmentTime = Time.unscaledTime + 0.22f;
                 }
                 else if (Mathf.Abs(rightStick.x) > 0.72f)
                 {
                     if (chooser != null && chooser.CurrentChoice == InstrumentChoice.Mural)
-                        AdjustMuralSection(rightStick.x > 0f ? 1 : -1);
+                        AdjustMuralSection(rightStick.x > 0f ? 1 : -1, 0);
                     else if (chooser != null && chooser.CurrentChoice == InstrumentChoice.CombinedOptics)
                         chooser.CycleAdjustableLayer(rightStick.x > 0f ? 1 : -1);
                     else
@@ -511,13 +514,33 @@ namespace GroundglassAtelier.Demo
                 status?.ShowStatus($"Pulse duration: {seconds:0.0} seconds.");
         }
 
-        private void AdjustMuralSection(int delta)
+        private void AdjustMuralSection(int columnDelta, int rowDelta)
         {
             if (app == null) return;
-            var current = app.ActiveMuralSection < 0 ? 0 : app.ActiveMuralSection;
-            var section = Mathf.Clamp(current + delta, 0, 5);
+            var section = CalculateMuralSection(
+                app.ActiveMuralSection,
+                columnDelta,
+                rowDelta,
+                app.MuralColumns,
+                app.MuralRows);
             if (Send(new AtelierCommand(AtelierCommandKind.SelectMuralSection, value: section)))
-                status?.ShowStatus($"Mural mapping section {section + 1} of 6.");
+                status?.ShowStatus(
+                    $"Mural mapping section {(char)('A' + section / app.MuralColumns)}{section % app.MuralColumns + 1}.");
+        }
+
+        public static int CalculateMuralSection(
+            int currentSection,
+            int columnDelta,
+            int rowDelta,
+            int columns,
+            int rows)
+        {
+            columns = Mathf.Max(1, columns);
+            rows = Mathf.Max(1, rows);
+            var current = Mathf.Clamp(currentSection < 0 ? 0 : currentSection, 0, columns * rows - 1);
+            var column = Mathf.Clamp(current % columns + columnDelta, 0, columns - 1);
+            var row = Mathf.Clamp(current / columns + rowDelta, 0, rows - 1);
+            return row * columns + column;
         }
 
         private void StartPauseOrResumeVeil()

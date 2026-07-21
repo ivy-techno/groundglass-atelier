@@ -1,6 +1,13 @@
 # Demo Mode
 
-> **Current source limitation:** the runtime Demo uses a known A1 geometric
+> **Current source snapshot:** `0.1.16` (Android version code `17`) uses the
+> owner-provided national-park landscape at
+> `Assets/Resources/GroundglassAtelier/DemoReference.jpeg` as the labelled Frozen
+> reference. The last installed device build is `0.1.15` (version code `16`), so
+> the current source still requires one final Quest 3 installation and physical
+> acceptance pass.
+
+> **Historical baseline note:** earlier development builds used a known A1 geometric
 > fixture and, unless an approved asset is supplied, a runtime-generated non-art
 > reference. Version `0.1.2` passed a limited Quest passthrough/controller/Clear
 > View smoke run, but physical registration remains unverified. Version `0.1.3`
@@ -54,17 +61,20 @@ permission, checksum, resolution, colour space, and orientation. If it is absent
 the application deliberately falls back to the labelled neutral calibration
 reference; it must not be presented as an artist-selected reference.
 
-The `0.1.4` build uses the bundled Frozen reference
+The current source uses the bundled Frozen reference
 `Assets/Resources/GroundglassAtelier/DemoReference.jpeg`:
 
-- photographer: **Bailey Zindel**;
-- source: [Unsplash photo NRQV-hBF10M](https://unsplash.com/photos/NRQV-hBF10M);
-- licence: [Unsplash License](https://unsplash.com/license), accessed 21 July 2026;
-- SHA-256: `E6F5D673D0EC8E35EF6B1AF41C9479125131D01CE76651C6AED5CC00EB944873`;
-- stored dimensions: 7360 × 4912 pixels, landscape, with no EXIF rotation required;
-- runtime label: **Bailey Zindel / Unsplash — Frozen reference**;
+- creator: **owner-provided photograph**;
+- subject: national-park landscape behind the owner’s home;
+- source file supplied: `C:/Users/61406/OneDrive/Desktop/0.jpg` on 22 July 2026;
+- permission: owner-approved for this prototype and judging review; do not redistribute outside that scope without the owner’s permission;
+- SHA-256: `94F2C49C9D4FE2FFD4F7A5D3C694F9634CFC9F181ACCF24BF64189B5E902ECA8`;
+- stored dimensions: 1627 × 1220 pixels, landscape;
+- runtime label: **Owner landscape / National Park — Frozen reference**;
 - physical room-test preset: **A2 portrait, 420 × 594 mm**;
 - no image data is sent to the Guide or any network service.
+
+The earlier placeholder is no longer part of the active runtime Study or the judging packet.
 
 The image is used as an optical reference inside the product, not sold as an
 unmodified standalone image or compiled into a competing image service.

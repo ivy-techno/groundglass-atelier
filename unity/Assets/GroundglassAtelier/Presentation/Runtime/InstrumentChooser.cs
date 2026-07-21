@@ -50,6 +50,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         private int selection;
 
         public bool IsVisible { get; private set; }
+        public bool IsShowingNote { get; private set; }
         public int Selection => selection;
         public string AdjustableLayerId { get; private set; } = string.Empty;
         public InstrumentChoice CurrentChoice { get; private set; } = InstrumentChoice.DirectView;
@@ -72,14 +73,32 @@ namespace GroundglassAtelier.Presentation.Runtime
 
         public void Toggle()
         {
+            IsShowingNote = false;
             IsVisible = !IsVisible;
             statusView?.SetInstrumentMenu(IsVisible, selection, Labels);
         }
 
         public void Close()
         {
+            IsShowingNote = false;
             IsVisible = false;
             statusView?.SetInstrumentMenu(false, selection, Labels);
+        }
+
+        public void ToggleNote()
+        {
+            if (!IsVisible) return;
+
+            if (IsShowingNote)
+            {
+                IsShowingNote = false;
+                statusView?.SetInstrumentMenu(true, selection, Labels);
+                return;
+            }
+
+            if (!InstrumentNotesCatalog.TryGet((InstrumentChoice)selection, out var note)) return;
+            IsShowingNote = true;
+            statusView?.ShowInstrumentNote(note);
         }
 
         public void CycleAdjustableLayer(int direction)
@@ -93,7 +112,7 @@ namespace GroundglassAtelier.Presentation.Runtime
 
         public void Move(int delta)
         {
-            if (!IsVisible || Labels.Length == 0 || delta == 0) return;
+            if (!IsVisible || IsShowingNote || Labels.Length == 0 || delta == 0) return;
             selection = (selection + delta + Labels.Length) % Labels.Length;
             statusView?.SetInstrumentMenu(true, selection, Labels);
         }
@@ -101,6 +120,11 @@ namespace GroundglassAtelier.Presentation.Runtime
         public void Choose()
         {
             if (!IsVisible || app == null) return;
+            if (IsShowingNote)
+            {
+                ToggleNote();
+                return;
+            }
 
             CurrentChoice = (InstrumentChoice)selection;
             if (CurrentChoice == InstrumentChoice.StudyPlacement)
@@ -141,6 +165,8 @@ namespace GroundglassAtelier.Presentation.Runtime
                     AdjustableLayerId = "obscura";
                     app.SetLayerState("obscura", true, 0.56f);
                     RestoreStudy();
+                    statusView?.ShowStatus(
+                        "Camera Obscura: the 3 × 3 guide marks thirds, centre axes and horizon relationships—a measured aid to composition, not a required formula.");
                     break;
                 case InstrumentChoice.ClaudeGlassFrozen:
                     AdjustableLayerId = "claude";
@@ -159,6 +185,8 @@ namespace GroundglassAtelier.Presentation.Runtime
                     app.SetLayerState("lucida", true, 0.18f);
                     app.SetMuralState(true, -1);
                     RestoreStudy();
+                    statusView?.ShowStatus(
+                        $"Mural Mapping: artists have long squared drawings to transfer them section by section. This {app.MuralColumns} × {app.MuralRows} grid keeps the six sections close to square.");
                     break;
             }
 

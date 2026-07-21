@@ -4,7 +4,7 @@ Groundglass Atelier is a contemporary optical instrument for artists. Its interf
 
 ## Typography
 
-EB Garamond is the intended primary face for titles, headings, controls, instructions, values, warnings, and captions. It is not yet bundled because no verified local font file is present. The current runtime uses Unity's built-in `TextMesh` font as a documented technical fallback; replacing it with a licensed EB Garamond asset is the next typography task.
+EB Garamond is the primary face for titles, headings, controls, instructions, values, warnings, and captions. The repository bundles the Regular and Medium static faces under the SIL Open Font License 1.1. Runtime text uses TextMesh Pro signed-distance-field atlases generated from those source fonts for stable Quest legibility.
 
 Hierarchy:
 
@@ -47,15 +47,43 @@ Panels use strong left alignment, generous internal margins, a fine Raw Umber ru
 
 The current runtime panel is the first adapted `AtelierPanel`: shallow hierarchy, one title, one divider, one contextual body, and no persistent dashboard. The Tools view shows only the choices plus one sentence about the selected choice. Detailed instructions belong to the active mode, not the cabinet.
 
+Font source and licence files are stored in `unity/Assets/Resources/GroundglassAtelier/Fonts`. Only Regular and Medium are included in the player.
+
+### Legibility and panel placement
+
+The Quest runtime uses deliberately generous type sizes so the instrument remains readable through a headset and while the artist is moving. The current minimums are 176 for the title, 140 for expanded Tools text, 132 for the resting and note text, and 160 for the Clear View return cue. These are release-gate targets, not decorative values; any future reduction should be validated on the Quest 3.
+
+The Tools panel sits at approximately x = -0.12 m, y = -0.20 m, z = 0.95 m in head-local space. This is a modest left offset from the centred resting panel: enough to keep the cabinet out of the Study's central view, while remaining close to the artist's working gaze. It must not drift into a detached far-left column.
+
 Planned reusable components: `AtelierPanel`, `AtelierButton`, `AtelierTextButton`, `AtelierLabel`, `AtelierHeading`, `AtelierInstruction`, `AtelierSlider`, `AtelierDivider`, `AtelierRegistrationCorner`, `AtelierPlacementHandle`, `AtelierConfirmation`, `AtelierWarning`, `AtelierModal`, `AtelierStudyCard`, `AtelierToolbar`, and `AtelierQuietStatus`.
 
 ## Interaction states
 
 Normal uses Warm Ivory or Soft Chalk on Transparent Smoke. Focus uses a fine Raw Umber marker and modest contrast increase. Selected uses the same marker with stable placement; no glow or scale bounce. Disabled reduces contrast without disappearing. Warning uses Red Ochre only on the relevant label or rule.
 
+## Instructional disclosure
+
+Control guidance uses three layers so clarity does not become visual clutter:
+
+1. The written control reference records every supported input and state.
+2. Tools shows only browsing and selection controls.
+3. The active instrument shows one short contextual control line, which withdraws in Clear View.
+
+Do not display a permanent controller diagram, global shortcut wall, tooltip cloud, or tutorial carousel. Essential actions must be named at the moment they become available. Use studio verbs such as Move, Scale, Turn, Fix, Mark, Undo, Show Study, and Clear View.
+
 ## Motion and sound
 
 Use fade, short slide, measured unfold, and quiet withdrawal, normally 150–250 ms. Avoid bounce, overshoot, springs, spins, or celebratory motion. Silence is the MVP default.
+
+## Grid rationale
+
+Camera Obscura uses a 3 × 3 compositional grid because its purpose is comparison through thirds, horizon, and centre-axis relationships.
+
+Mural Mapping uses six proportional-transfer sections arranged to keep cells close to square. The grid is 2 × 3 on a portrait ground and 3 × 2 on a landscape ground. This is derived from the registered surface orientation, not imposed as an arbitrary software dimension. Left/right selects columns and up/down selects rows.
+
+Grid explanations use progressive disclosure. Focus in Tools gives one concise historical note; choosing the instrument gives a fuller explanation; Clear View withdraws both. The language presents inherited practices as aids to observation rather than compulsory compositional rules.
+
+Instrument Notes extends this disclosure for beginners. It is opened deliberately from Tools, uses a definition / period / setting / source hierarchy, and never persists into Working View. Historical images require an explicit provenance and reuse record; reconstructions and generated imagery must not be presented as documentary evidence.
 
 ## Working View
 

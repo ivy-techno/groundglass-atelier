@@ -4,6 +4,12 @@ Audit date: 21 July 2026
 Repository: `groundglass-atelier`  
 Audit scope: current source plus existing local build, test, and Quest smoke evidence  
 
+## Current-source addendum — 22 July 2026
+
+The source tree has advanced beyond the 21 July baseline described below. Current source is `0.1.16` (Android version code `17`); the last installed Quest build is `0.1.15` (version code `16`). The current source includes EB Garamond SDF typography, the atelier palette and ruled divider, owner-provided landscape Study, Instrument Notes, adaptive mural guidance, rectangular-corner snapping, bounded placement scaling, fixed-placement state, Veil, Show Study, Clear View, placement editing, and recovery paths.
+
+Use [RELEASE_READINESS.md](RELEASE_READINESS.md) and [JUDGING_COMMITTEE_GUIDE.md](JUDGING_COMMITTEE_GUIDE.md) for the current handoff. The feature table and implementation notes in this audit are retained as the original baseline record; they should not be read as a claim that the current source still lacks every item marked missing in that earlier snapshot.
+
 ## Evidence boundary
 
 The current compiled and device-smoked artifact is development build `0.1.4` (version code 5). It passed 53/53 Unity EditMode tests, built from a clean player cache, installed over `0.1.3`, launched into a focused OpenXR session, and completed a limited Quest 3 smoke route covering passthrough, safety entry, Tools, upright Bailey Zindel Study display, A2 portrait Set Ground entry, visible controller probe, cancel, and explicit restore.
@@ -148,7 +154,7 @@ The current primary input path should be preserved initially: Quest Touch contro
 3. `QuestTrackingSafetyMonitor`, tracking-origin invalidation, and explicit Clear View latch.
 4. Four-corner capture sampling, undo/cancel, marker feedback, solver, and validation.
 5. The optical raster shader and `RegisteredGroundVisual`, adding placement parameters without rewriting rendering.
-6. The bundled licensed Bailey Zindel Study and provenance record.
+6. The bundled owner-provided national-park Study and provenance record.
 7. Direct Quest controller polling as the MVP's single primary input route.
 8. Empty-scene runtime bootstrap for the first implementation batches; authored prefabs can be introduced incrementally without converting the whole scene at once.
 9. Domain persistence codecs/repositories as future session-state infrastructure, after runtime placement is stable.
@@ -241,7 +247,7 @@ Risks:
 Assumptions:
 
 - Quest Touch controllers remain the sole required input for the MVP.
-- The framed A2 portrait work is the temporary physical registration surface; the Bailey Zindel landscape photograph is the separate Study.
+- The framed A2 portrait work is the temporary physical registration surface; the owner-provided national-park landscape is the separate Study.
 - The bundled Study is sufficient for the first accepted workflow; import may be deferred.
 - The physical surface is flat, stationary, accessible at all four Study-area corners, and safe to touch with the controller probe.
 - Clear View safety behaviour must never be weakened for visual polish.

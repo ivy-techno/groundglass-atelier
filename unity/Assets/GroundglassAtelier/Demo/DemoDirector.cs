@@ -204,13 +204,13 @@ namespace GroundglassAtelier.Demo
                     app.SetLayerState("lucida", true, 0.18f);
                     app.SetMuralState(true, -1);
                     RestoreImmediately();
-                    label = "Mural rehearsal — whole 3 × 2 grid";
+                    label = "Mural rehearsal — orientation-balanced six-section grid";
                     break;
                 case DemoStep.MuralSection:
                     app.SetLayerState("lucida", true, 0.24f);
                     app.SetMuralState(true, 4);
                     RestoreImmediately();
-                    label = "Mural rehearsal — section B2 cue (grid only)";
+                    label = "Mural rehearsal — local section cue (grid only)";
                     break;
                 case DemoStep.AlignmentGuidance:
                     app.SetViewpointMark();

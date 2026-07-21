@@ -98,7 +98,7 @@ namespace GroundglassAtelier.Presentation.Runtime
             var app = gameObject.AddComponent<GroundglassAppController>();
             app.Initialize(registeredGround, guides, mural, cameraObject.transform);
             app.SetPreparedGround(
-                new Vector3(0f, 1.34f, 1.45f),
+                new Vector3(0f, 1.55f, 1.45f),
                 Quaternion.identity,
                 new Vector2(0.42f, 0.594f));
             var bundledReference = Resources.Load<Texture2D>("GroundglassAtelier/DemoReference");
@@ -109,7 +109,7 @@ namespace GroundglassAtelier.Presentation.Runtime
                 app.LoadDemoReference(
                     bundledReference,
                     false,
-                    "Bailey Zindel / Unsplash — Frozen reference",
+                    "Owner landscape / National Park — Frozen reference",
                     0);
             }
             else

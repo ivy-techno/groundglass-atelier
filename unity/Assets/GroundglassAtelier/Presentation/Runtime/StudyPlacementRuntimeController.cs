@@ -10,7 +10,7 @@ namespace GroundglassAtelier.Presentation.Runtime
     [DisallowMultipleComponent]
     public sealed class StudyPlacementRuntimeController : MonoBehaviour
     {
-        private const string BundledStudyId = "bailey-zindel-demo";
+        private const string BundledStudyId = "owner-landscape-demo";
 
         private GroundglassAppController app;
         private RegisteredGroundVisual groundVisual;
@@ -90,7 +90,15 @@ namespace GroundglassAtelier.Presentation.Runtime
         public bool Scale(double multiplier)
         {
             if (!IsPlacementActive || placement == null) return false;
-            placement = placement.ScaleBy(multiplier);
+            var proposed = placement.ScaleBy(multiplier);
+            if (multiplier > 1d && !PlacementAreaContains(proposed.AxisAlignedBounds))
+            {
+                statusView?.ShowStatus(
+                    "The Study has reached the edge of the drawing surface. Reduce its size or move it before enlarging further.");
+                return true;
+            }
+
+            placement = proposed;
             ApplyPlacement();
             return true;
         }
@@ -192,6 +200,16 @@ namespace GroundglassAtelier.Presentation.Runtime
                 referencePixelWidth,
                 referencePixelHeight,
                 new Rect2(0d, 0d, dimensions.x, dimensions.y));
+        }
+
+        private bool PlacementAreaContains(Rect2 bounds)
+        {
+            var dimensions = groundVisual.DimensionsMetres;
+            const double tolerance = 0.000001d;
+            return bounds.X >= -tolerance &&
+                   bounds.Y >= -tolerance &&
+                   bounds.X + bounds.Width <= dimensions.x + tolerance &&
+                   bounds.Y + bounds.Height <= dimensions.y + tolerance;
         }
 
         private void RecoverIfNeeded()
