@@ -10,13 +10,19 @@ The current compiled and device-smoked artifact is development build `0.1.4` (ve
 
 The APK is 98,241,520 bytes, is validly APK Signature Scheme v2 debug-signed, and has SHA-256 `D6595440F1D78365DF75AEEA89AEFF199C932F7E5D7FD7D08241E7F642C1DB28`. Unity imported the Study as an sRGB, non-readable, mipmapped texture with a 2048-pixel Android/default ceiling. This is baseline smoke evidence, not complete placement or registration acceptance.
 
-The repository has no commits. All project files are currently untracked, so Git cannot yet provide rollback or a trustworthy change baseline.
+The verified source is preserved in local Git commit `811d6f4` (`Establish verified Groundglass Atelier 0.1.4 baseline`). Generated Unity state, build products, local credentials, and APKs are excluded from the baseline.
+
+### Post-audit implementation update — 21 July 2026
+
+The first foundation batch now adds an engine-independent four-state session model and an editable Study-placement model. The models cover Threshold → Study Cabinet → Placement → Working View, Clear View restoration, placement edit/cancel, Begin Again, tracking-interruption state preservation, aspect-preserving move/scale/rotate, Fix Position, reopening, whole-image fit, and return-to-working-area recovery.
+
+All 64 Unity EditMode tests now pass, including the 11 new session and placement tests, with zero C# compiler errors or warnings. Source validation and 10/10 Atelier Guide policy tests also pass. The resulting v2 debug-signed APK is 98,293,516 bytes with SHA-256 `DFEF013555CA5EBC7B4660377134C78C1051C32A43909A0B1ABC51F63BDA12A0`. These features remain **Partially working** because they have not yet been wired into presentation/input or exercised on Quest.
 
 ## 1. Current-build summary
 
 The current working application is a code-bootstrapped Quest rehearsal, not yet the requested MVP. An intentionally empty scene creates the complete runtime hierarchy at startup. It provides compositor passthrough, a bundled Study texture, prepared or manually captured rectangular ground registration, several optical display modes, Veil, Show Study, Clear View, controller input, and tracking-safety gates.
 
-The strongest parts are the deterministic visibility state, explicit Clear View latch, controller-tip four-corner solver, failure-first tracking policy, optical compositor, and automated domain tests. The largest functional gap is that the Study cannot be independently moved, scaled, rotated, fixed, reopened, or recovered. There is no Study Cabinet and no runtime local-image import.
+The strongest parts are the deterministic visibility state, explicit Clear View latch, controller-tip four-corner solver, failure-first tracking policy, optical compositor, and automated domain tests. Editable placement and the four-state journey now have tested pure-C# foundations but are not wired to the runtime. There is still no visible Study Cabinet and no runtime local-image import.
 
 ## 2. Detected technology stack
 
@@ -34,7 +40,7 @@ The strongest parts are the deterministic visibility state, explicit Clear View 
 | Meta XR | Meta OpenXR 2.5.1; no Oculus Integration/Meta XR SDK package | Working for selected features |
 | AR | AR Foundation 6.5.0; Meta AR camera/session enabled | Partially working |
 | Composition layers | Package 2.4.0 and OpenXR feature enabled, but no runtime composition-layer component usage found | Mocked/configured only |
-| Tests | Unity Test Framework 1.6.0; 53/53 current EditMode tests passed | Working locally |
+| Tests | Unity Test Framework 1.6.0; 64/64 current EditMode tests passed | Working locally |
 | Optional service | Local Node service boundary for GPT-5.6 observations; runtime client disabled by configuration | Deferred/optional |
 
 Enabled Android OpenXR features are Meta Quest Support, Meta Session, Meta Camera, OpenXR Composition Layers, OpenXR lifecycle, Oculus Touch, and Meta Quest Touch Plus. AR planes, raycasts, anchors, meshes, occlusion, hands, eye gaze, foveation, Space Warp, runtime debugger, and mock runtime are disabled.
@@ -71,22 +77,22 @@ No prefabs, UXML, USS, Input Actions asset, TTF, or OTF files are present. All U
 | Quest launch | Working | `0.1.3` installed and launched on Quest 3 |
 | Passthrough | Partially working | Observed once; lifecycle, timeout, and performance acceptance pending |
 | Threshold | Partially working | Safety/Clear View card exists, but requested title, quotation, and Enter the Atelier flow do not |
-| Study Cabinet | Missing | No cabinet state, recent Studies, cards, or explicit demonstration-study choice |
+| Study Cabinet | Partially working | Session state and transitions exist in tested pure C#; no runtime cabinet, cards, or explicit demonstration-study choice |
 | Bundled demonstration Study | Working, limited evidence | Licensed `0.1.4` asset imported, built, loaded upright, and was observed on Quest 3 |
 | Local image import | Missing | No file picker, SAF integration, decoder workflow, validation, or import recovery |
 | Image orientation | Partially working | Quarter-turn shader path and test exist in unbuilt source; no EXIF parser or user correction UI |
 | Surface detection | Missing | AR plane/raycast features are disabled; view source reports no surfaces |
 | Defined physical ground | Partially working | Four-corner controller-tip workflow exists; only first corner/undo/cancel were device-smoked |
 | Ground solve | Working in tests | Rectangle, planarity, winding, and dimension validation are unit-tested |
-| Study placement | Partially working | Study is mapped to the whole registered ground; there is no independent placement state |
-| Move Study | Missing | No runtime command or interaction |
-| Scale Study | Missing | No runtime command or interaction |
-| Rotate Study | Missing | No runtime command or interaction |
+| Study placement | Partially working | Aspect-preserving placement model and safe whole-image fit exist; runtime still maps the Study directly to the registered ground |
+| Move Study | Partially working | Tested placement operation exists; no runtime command or interaction yet |
+| Scale Study | Partially working | Tested uniform scaling with safe limits exists; no runtime command or interaction yet |
+| Rotate Study | Partially working | Tested normalized rotation exists; no runtime command or interaction yet |
 | Preserve aspect ratio | Working in renderer | Aspect-fill UV calculation avoids stretching, but is not an editable placement constraint |
-| Fix Position | Missing | Ground verification is not equivalent to fixing an editable Study transform |
+| Fix Position | Partially working | Tested fixed/editable placement state prevents mutation; runtime integration is missing |
 | Prevent accidental movement | Unknown | No placement manipulation exists to lock |
-| Reopen/edit placement | Missing | No Working View → Placement transition |
-| Begin Again | Partially working | Ground capture can restart/reset; Study placement cannot |
+| Reopen/edit placement | Partially working | Tested Working View → Placement and cancel-to-fixed-state transitions exist; runtime integration is missing |
+| Begin Again | Partially working | Ground capture and the placement model can reset; no unified runtime control yet |
 | Cancel | Partially working | Four-corner capture supports cancel/undo; other incomplete actions do not exist |
 | Veil engine | Working in automated tests | Deterministic fade, pause, resume, reverse, nominated value, and Clear View separation |
 | Veil control UX | Partially working | Controller sticks/clicks work in code; no visible quiet slider and limited device evidence |
@@ -95,7 +101,7 @@ No prefabs, UXML, USS, Input Actions asset, TTF, or OTF files are present. All U
 | Working View | Partially working | Interface withdraws, but retains a large re-entry cue panel rather than the smallest affordance |
 | Tracking-loss safety | Partially working | Precise overlays hide and latch; recovery is conservative and not fully device-tested |
 | Pause/focus recovery | Partially working | Registration is invalidated on resume/focus; Study pixels remain in memory but session continuity is not persisted |
-| Out-of-view placement recovery | Missing | No bounds checks, return-to-view action, or canonical safe placement |
+| Out-of-view placement recovery | Partially working | Model detects unusable placement and restores the fitted editable position; no runtime prompt/action yet |
 | Session Study retention | Partially working | Bundled texture remains in memory; Study repository is not wired to runtime |
 | Persistent anchoring | Missing | No anchors; each session requires registration |
 | Study persistence | Mocked/isolated | Domain codecs and atomic repositories pass tests but are not used by the app |
@@ -120,9 +126,9 @@ The current primary input path should be preserved initially: Quest Touch contro
 
 ## 6. Build, warnings, and missing-reference audit
 
-- Last successful Unity build: `0.1.4`, debug, ARM64 IL2CPP, 98,241,520 bytes.
-- Last Unity test result: 53/53 passed, zero skipped or failed.
-- Current APK SHA-256: `D6595440F1D78365DF75AEEA89AEFF199C932F7E5D7FD7D08241E7F642C1DB28`.
+- Last successful Unity build: `0.1.4` foundation build, debug, ARM64 IL2CPP, 98,293,516 bytes.
+- Last Unity test result: 64/64 passed, zero skipped or failed, with zero C# compiler errors or warnings.
+- Current uninstalled APK SHA-256: `DFEF013555CA5EBC7B4660377134C78C1051C32A43909A0B1ABC51F63BDA12A0`.
 - Source/Guide policy validation: 10/10 passed after the latest edits.
 - No C# compiler warning or error was found in the last build log.
 - OpenXR emitted three optional recommendations: migrate from `OpenXR.Input.PoseControl`, consider `StickControl`, and set latency optimisation to Prioritize Input Polling.
@@ -133,7 +139,7 @@ The current primary input path should be preserved initially: Quest Touch contro
 - The external launcher hard-codes the local Unity installation path and dated APK filename. The main build script accepts an override, but reproducibility should not depend on one user's exact machine path.
 - The project is categorised as an Android game and uses Unity's default splash/icon configuration. These are placeholder product settings.
 - No release keystore is configured; builds are debug signed.
-- There is no Git commit baseline or software licence.
+- A local Git rollback baseline exists at `811d6f4`; there is still no selected software licence.
 
 ## 7. Existing systems to preserve
 
@@ -245,7 +251,7 @@ Assumptions:
 Only two decisions materially affect the first implementation batch:
 
 1. **Landscape Study on portrait A2:** preserve the whole Study with quiet letterboxing, or fill the A2 ground by cropping the left and right edges? Recommendation: preserve the whole Study by default; cropping should be an explicit later adjustment.
-2. **Repository baseline:** approve creating the first Git commit before implementation. Recommendation: commit the audited current source after the clean `0.1.4` build evidence is recorded.
+2. **Repository baseline:** completed at local commit `811d6f4` before implementation.
 
 The software/content repository licence and final competition rules remain required before external distribution, but they do not block the first local implementation batch.
 
@@ -263,9 +269,9 @@ The software/content repository licence and final competition rules remain requi
 | Documentation and manual test plan | Small to medium |
 | Device acceptance and ten-minute drawing session | Large in elapsed test effort |
 
-Recommended next implementation batch after approval:
+First foundation batch completed in source:
 
-1. Create the first Git baseline from the verified `0.1.4` source and evidence.
-2. Add only the product-state/session skeleton and placement data model with automated tests—no new visual framework yet.
+1. Created the first Git baseline from the verified `0.1.4` source and evidence.
+2. Added the product-state/session skeleton and placement data model with automated tests; no new visual framework was introduced.
 
-This batch creates a safe foundation for editable placement without replacing working XR, rendering, Veil, or safety systems.
+The next smallest batch is to connect these models to the existing runtime with the bundled Study and controller input, retaining the current XR, rendering, Veil, and safety systems.

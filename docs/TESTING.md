@@ -470,6 +470,16 @@ Every physical acceptance record includes:
 - Packaging result: clean-cache build removed the `0.1.3` incremental APK padding.
 - Not accepted: complete four-corner A2 solve/review, physical accuracy or drift, editable Study move/scale/rotate/fix, Veil and Show Study device behaviour, sleep/recenter/reconnect, CPU/GPU frame timing, thermal soak, recording/casting, or ten-minute drawing session.
 
+### 2026-07-21 — MVP foundation verification
+
+- Scope: engine-independent four-state session model and aspect-preserving editable Study-placement model; no runtime presentation or controller wiring.
+- Automated result: 64/64 Unity EditMode tests passed, including 5/5 session tests and 6/6 placement tests; zero skipped or failed.
+- Compilation: zero C# compiler errors or warnings in the EditMode and Quest build logs.
+- Source/service result: source validation and 10/10 Atelier Guide policy tests passed.
+- APK: `0.1.4`, version code 5, ARM64 IL2CPP, min SDK 32, target SDK 36, 98,293,516 bytes; SHA-256 `DFEF013555CA5EBC7B4660377134C78C1051C32A43909A0B1ABC51F63BDA12A0`.
+- Signing: valid APK Signature Scheme v2 debug signature; Android Debug signer.
+- Device status: not installed or smoked. The behavioral change remains model-only until presentation and controller integration.
+
 ## Final acceptance checklist
 
 - Stage 0 toolchain and device path proven.
