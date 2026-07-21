@@ -15,9 +15,9 @@ namespace GroundglassAtelier.Presentation.Runtime
     public sealed class MinimalStatusView : MonoBehaviour
     {
         private const string DefaultClearCue =
-            "GROUNDGLASS ATELIER\nSAFETY CHECK\nPress A or LEFT TRIGGER to verify tracking and begin.";
+            "Groundglass Atelier\nBefore one learns to draw, one first learns to look.\nPress A to enter the Atelier.";
         private const string RestoreClearCue =
-            "CLEAR VIEW\nAssistance is hidden.\nPress A or LEFT TRIGGER to restore.";
+            "Clear View\nThe instrument has withdrawn.\nPress A to restore controls.";
         private TextMesh titleText;
         private TextMesh bodyText;
         private TextMesh clearCue;
@@ -36,6 +36,9 @@ namespace GroundglassAtelier.Presentation.Runtime
         private Material panelMaterial;
         private Mesh clearCuePanelMesh;
         private Material clearCuePanelMaterial;
+        private GameObject dividerVisual;
+        private Mesh dividerMesh;
+        private Material dividerMaterial;
 
         public bool IsClearCueVisible => clearCue != null && clearCue.gameObject.activeSelf;
         public bool IsMainPanelVisible => panelVisual != null && panelVisual.activeSelf;
@@ -43,6 +46,8 @@ namespace GroundglassAtelier.Presentation.Runtime
         public bool IsBodyVisible => bodyText != null && bodyText.gameObject.activeSelf;
         public bool IsClearCuePanelVisible => clearCuePanelVisual != null && clearCuePanelVisual.activeSelf;
         public string ClearCueText => clearCue == null ? string.Empty : clearCue.text;
+        public string TitleText => titleText == null ? string.Empty : titleText.text;
+        public string BodyText => bodyText == null ? string.Empty : bodyText.text;
 
         public void Initialize(
             Transform head,
@@ -91,7 +96,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         public void ShowClearCue(string message)
         {
             if (clearCue == null || string.IsNullOrWhiteSpace(message)) return;
-            clearCue.text = "CLEAR VIEW\n" + Wrap(message, 46);
+            clearCue.text = "Clear View\n" + Wrap(message, 46);
         }
 
         private void BuildVisuals()
@@ -103,7 +108,7 @@ namespace GroundglassAtelier.Presentation.Runtime
             panel.transform.SetParent(transform, false);
             var filter = panel.AddComponent<MeshFilter>();
             var renderer = panel.AddComponent<MeshRenderer>();
-            panelMesh = BuildQuad(0.58f, 0.25f);
+            panelMesh = BuildQuad(0.58f, 0.23f);
             filter.sharedMesh = panelMesh;
             renderer.sortingOrder = 10;
 
@@ -111,8 +116,8 @@ namespace GroundglassAtelier.Presentation.Runtime
             if (shader != null)
             {
                 panelMaterial = new Material(shader) { name = "Quiet Status Ground (Runtime)" };
-                var colour = GroundglassTheme.BoneBlack;
-                colour.a = 0.88f;
+                var colour = GroundglassTheme.TransparentSmoke;
+                colour.a = 0.78f;
                 panelMaterial.color = colour;
                 renderer.sharedMaterial = panelMaterial;
             }
@@ -128,18 +133,35 @@ namespace GroundglassAtelier.Presentation.Runtime
             if (shader != null)
             {
                 clearCuePanelMaterial = new Material(shader) { name = "Clear View Ground (Runtime)" };
-                var clearColour = GroundglassTheme.BoneBlack;
-                clearColour.a = 0.96f;
+                var clearColour = GroundglassTheme.TransparentSmoke;
+                clearColour.a = 0.90f;
                 clearCuePanelMaterial.color = clearColour;
                 clearRenderer.sharedMaterial = clearCuePanelMaterial;
             }
             clearCuePanelVisual.SetActive(false);
 
-            titleText = CreateText("Title", new Vector3(-0.26f, 0.10f, -0.004f), 48, 0.0038f);
-            titleText.color = GroundglassTheme.WarmPaper;
-            bodyText = CreateText("Body", new Vector3(-0.26f, 0.055f, -0.005f), 40, 0.0032f);
-            bodyText.color = GroundglassTheme.PreparedLinen;
-            clearCue = CreateText("Clear View Cue", new Vector3(-0.28f, 0.085f, -0.005f), 48, 0.0042f);
+            dividerVisual = new GameObject("Atelier Divider");
+            dividerVisual.transform.SetParent(transform, false);
+            dividerVisual.transform.localPosition = new Vector3(0f, 0.054f, -0.0045f);
+            var dividerFilter = dividerVisual.AddComponent<MeshFilter>();
+            var dividerRenderer = dividerVisual.AddComponent<MeshRenderer>();
+            dividerMesh = BuildQuad(0.52f, 0.0015f);
+            dividerFilter.sharedMesh = dividerMesh;
+            dividerRenderer.sortingOrder = 15;
+            if (shader != null)
+            {
+                dividerMaterial = new Material(shader) { name = "Atelier Divider (Runtime)" };
+                var dividerColour = GroundglassTheme.RawUmber;
+                dividerColour.a = 0.72f;
+                dividerMaterial.color = dividerColour;
+                dividerRenderer.sharedMaterial = dividerMaterial;
+            }
+
+            titleText = CreateText("Title", new Vector3(-0.26f, 0.087f, -0.004f), 72, 0.0024f);
+            titleText.color = GroundglassTheme.WarmIvory;
+            bodyText = CreateText("Body", new Vector3(-0.26f, 0.038f, -0.005f), 64, 0.00225f);
+            bodyText.color = GroundglassTheme.SoftChalk;
+            clearCue = CreateText("Clear View Cue", new Vector3(-0.28f, 0.085f, -0.005f), 72, 0.0028f);
             clearCue.color = GroundglassTheme.WarmPaper;
             clearCue.text = DefaultClearCue;
             clearCue.gameObject.SetActive(false);
@@ -165,7 +187,7 @@ namespace GroundglassAtelier.Presentation.Runtime
         private void Refresh()
         {
             if (titleText == null || bodyText == null) return;
-            titleText.text = "GROUNDGLASS ATELIER  /  " + currentInstrument.ToUpperInvariant();
+            titleText.text = "Groundglass Atelier  /  " + (menuVisible ? "Tools" : currentInstrument);
 
             if (menuVisible)
             {
@@ -173,49 +195,52 @@ namespace GroundglassAtelier.Presentation.Runtime
                 return;
             }
 
-            var passthroughLabel = passthrough == null
-                ? "Passthrough: checking"
-                : "Passthrough: " + passthrough.Status.State;
-            var trackingLabel = app == null ? "Unknown" : app.TrackingStateLabel;
-            var registrationLabel = app == null ? "None" : app.RegistrationState.ToString();
             bodyText.text =
-                Wrap(currentStep, 52) + "\n" +
-                Wrap(latestStatus, 52) + "\n" +
-                passthroughLabel + " | T: " + trackingLabel + " | G: " + registrationLabel + "\n" +
-                "A continue | X back | Y tools\n" +
-                "B or left grip: Clear View";
+                Wrap(currentStep, 48) + "\n" +
+                Wrap(latestStatus, 48) + "\n\n" +
+                "A Continue  /  X Return  /  Y Tools\n" +
+                "B Clear View";
         }
 
         private string BuildMenuText()
         {
-            var text = "TOOLS  (stick to move, A to choose)\n";
+            var text = string.Empty;
             for (var index = 0; index < menuItems.Length; index++)
-                text += (index == menuSelection ? "> " : "  ") + menuItems[index] + "\n";
+                text += menuItems[index] + (index == menuSelection ? "  —" : string.Empty) + "\n";
 
-            return text +
-                "\nSET GROUND\n" +
-                "Touch the red probe to TL / TR / BR / BL; A captures\n" +
-                "X undoes; Menu cancels or accepts the reviewed boundary\n" +
-                "\nPLACE STUDY\n" +
-                "Right stick moves; left stick scales vertically or rotates horizontally\n" +
-                "Hold right grip for fine adjustment; A fixes; X begins again; Menu cancels\n" +
-                "\nWORKING VIEW\n" +
-                "Right stick adjusts the active layer; click starts/pauses Veil\n" +
-                "B or left grip always enters Clear View\n" +
-                "Claude uses the Frozen Study; iPhone and glasses are planned.";
+            return text + "\n" + MenuHint(menuSelection) + "\nA Choose  /  Y Close";
+        }
+
+        private static string MenuHint(int selection)
+        {
+            switch ((InstrumentChoice)Mathf.Clamp(selection, 0, 7))
+            {
+                case InstrumentChoice.SetGround: return "Register the A2 drawing surface.";
+                case InstrumentChoice.StudyPlacement: return "Move, scale and rotate the Study.";
+                case InstrumentChoice.CameraLucida: return "A light reference for placement and proportion.";
+                case InstrumentChoice.CameraObscura: return "Frame the field with measured divisions.";
+                case InstrumentChoice.ClaudeGlassFrozen: return "Compare the Study as simplified values.";
+                case InstrumentChoice.CombinedOptics: return "Use the optical layers together.";
+                case InstrumentChoice.Mural: return "Map a restrained proportional grid.";
+                default: return "Let the instrument withdraw.";
+            }
         }
 
         private void ApplyPanelLayout(bool expanded)
         {
             if (panelMesh == null || titleText == null || bodyText == null) return;
-            SetQuadDimensions(panelMesh, expanded ? 0.78f : 0.58f, expanded ? 0.48f : 0.25f);
+            SetQuadDimensions(panelMesh, expanded ? 0.66f : 0.58f, expanded ? 0.44f : 0.23f);
             titleText.transform.localPosition = expanded
-                ? new Vector3(-0.36f, 0.215f, -0.004f)
-                : new Vector3(-0.26f, 0.10f, -0.004f);
+                ? new Vector3(-0.30f, 0.195f, -0.004f)
+                : new Vector3(-0.26f, 0.087f, -0.004f);
             bodyText.transform.localPosition = expanded
-                ? new Vector3(-0.36f, 0.17f, -0.005f)
-                : new Vector3(-0.26f, 0.06f, -0.005f);
-            bodyText.characterSize = expanded ? 0.0028f : 0.0032f;
+                ? new Vector3(-0.30f, 0.140f, -0.005f)
+                : new Vector3(-0.26f, 0.038f, -0.005f);
+            bodyText.characterSize = expanded ? 0.0020f : 0.00225f;
+            if (dividerVisual != null)
+                dividerVisual.transform.localPosition = new Vector3(0f, expanded ? 0.159f : 0.054f, -0.0045f);
+            if (dividerMesh != null)
+                SetQuadDimensions(dividerMesh, expanded ? 0.60f : 0.52f, 0.0015f);
         }
 
         private static void SetQuadDimensions(Mesh mesh, float width, float height)
@@ -294,6 +319,7 @@ namespace GroundglassAtelier.Presentation.Runtime
             if (panelVisual != null) panelVisual.SetActive(!active);
             if (titleText != null) titleText.gameObject.SetActive(!active);
             if (bodyText != null) bodyText.gameObject.SetActive(!active);
+            if (dividerVisual != null) dividerVisual.SetActive(!active);
             if (clearCuePanelVisual != null) clearCuePanelVisual.SetActive(active);
             if (clearCue != null)
             {
@@ -309,7 +335,7 @@ namespace GroundglassAtelier.Presentation.Runtime
                 var detail = string.IsNullOrWhiteSpace(reason)
                     ? "Head tracking is not ready."
                     : Wrap(reason, 46);
-                return "TRACKING PAUSED\n" + detail + "\nPress A when tracking is stable.";
+                return "Tracking Paused\n" + detail + "\nPress A when tracking is stable.";
             }
 
             if (app != null && !app.PreciseOverlayAllowed)
@@ -328,6 +354,8 @@ namespace GroundglassAtelier.Presentation.Runtime
             DestroyOwned(panelMaterial);
             DestroyOwned(clearCuePanelMesh);
             DestroyOwned(clearCuePanelMaterial);
+            DestroyOwned(dividerMesh);
+            DestroyOwned(dividerMaterial);
         }
 
         private static void DestroyOwned(UnityEngine.Object value)

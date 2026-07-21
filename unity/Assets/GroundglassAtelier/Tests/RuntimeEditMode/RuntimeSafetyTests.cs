@@ -107,6 +107,30 @@ namespace GroundglassAtelier.Tests.RuntimeEditMode
         }
 
         [Test]
+        public void AtelierPanelUsesTitleCaseAndContextualToolsCopy()
+        {
+            var app = CreateApp();
+            var head = Own(new GameObject("Head"));
+            var statusObject = Own(new GameObject("Status"));
+            var status = statusObject.AddComponent<MinimalStatusView>();
+            status.Initialize(head.transform, app, null, null);
+
+            status.SetCurrentInstrument("Direct View");
+            status.SetInstrumentMenu(true, 2, new[]
+            {
+                "Direct View",
+                "Set Ground",
+                "Place Study"
+            });
+
+            Assert.That(status.TitleText, Is.EqualTo("Groundglass Atelier  /  Tools"));
+            Assert.That(status.BodyText, Does.Contain("Place Study  —"));
+            Assert.That(status.BodyText, Does.Contain("Move, scale and rotate the Study."));
+            Assert.That(status.BodyText, Does.Not.Contain("Touch the red probe"));
+            Assert.That(status.BodyText.Split('\n').Length, Is.LessThanOrEqualTo(10));
+        }
+
+        [Test]
         public void PreparedFixture_OneExplicitEntryAction_VerifiesSafetyAndRestores()
         {
             var app = Own(new GameObject("App")).AddComponent<GroundglassAppController>();

@@ -21,13 +21,13 @@ namespace GroundglassAtelier.Presentation.Runtime
         private static readonly string[] Labels =
         {
             "Direct View",
-            "Set My Ground - A2 portrait",
-            "Place Study / Revise Placement",
-            "Camera Lucida - pinned placement",
-            "Camera Obscura - frame and divisions",
-            "Claude Glass - Frozen reference",
-            "Combined optics - restrained",
-            "Mural mapping fixture - grid only"
+            "Set Ground",
+            "Place Study",
+            "Camera Lucida",
+            "Camera Obscura",
+            "Claude Glass",
+            "Combined Optics",
+            "Mural Mapping"
         };
 
         private static readonly string[] TitleLabels =
