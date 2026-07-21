@@ -1,0 +1,18 @@
+{
+  "name": "GroundglassAtelier.Presentation.Input",
+  "rootNamespace": "GroundglassAtelier.Presentation.Input",
+  "references": [
+    "GroundglassAtelier.Domain",
+    "GroundglassAtelier.Ports",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

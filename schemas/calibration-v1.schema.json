@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://groundglass-atelier.local/schemas/calibration-v1.schema.json",
+  "title": "Groundglass Atelier Device Calibration v1",
+  "description": "Device-local calibration emitted by UnityJsonCalibrationCodec. This file must not travel as Study truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "studyId", "instrumentId", "trackingSpaceId", "groundToTracking",
+    "state", "confidence", "lastVerifiedUtc", "measuredCorners"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "studyId": { "type": "string" },
+    "instrumentId": { "type": "string" },
+    "trackingSpaceId": { "type": "string" },
+    "groundToTracking": { "$ref": "#/$defs/pose" },
+    "state": {
+      "description": "CalibrationState: 0 Unverified, 1 Valid, 2 Stale, 3 Invalid.",
+      "enum": [0, 1, 2, 3]
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "lastVerifiedUtc": { "type": "string", "format": "date-time" },
+    "measuredCorners": { "type": "array", "items": { "$ref": "#/$defs/vec3" } }
+  },
+  "$defs": {
+    "pose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "rotation"],
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation": { "$ref": "#/$defs/quat" }
+      }
+    },
+    "vec3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" }
+      }
+    },
+    "quat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z", "w"],
+      "properties": {
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "z": { "type": "number" }, "w": { "type": "number" }
+      }
+    }
+  }
+}

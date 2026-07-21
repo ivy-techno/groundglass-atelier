@@ -1,0 +1,14 @@
+{
+  "name": "GroundglassAtelier.Persistence",
+  "rootNamespace": "GroundglassAtelier.Adapters.Persistence",
+  "references": ["GroundglassAtelier.Domain", "GroundglassAtelier.Ports"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,21 @@
+{
+  "name": "GroundglassAtelier.Runtime",
+  "rootNamespace": "GroundglassAtelier",
+  "references": [
+    "GroundglassAtelier.Domain",
+    "GroundglassAtelier.Ports",
+    "GroundglassAtelier.Adapters.Quest",
+    "Unity.InputSystem",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.CoreUtils"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

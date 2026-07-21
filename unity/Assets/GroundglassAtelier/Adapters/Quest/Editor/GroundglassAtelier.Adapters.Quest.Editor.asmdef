@@ -1,0 +1,21 @@
+{
+  "name": "GroundglassAtelier.Adapters.Quest.Editor",
+  "rootNamespace": "GroundglassAtelier.Adapters.Quest.Editor",
+  "references": [
+    "GroundglassAtelier.Adapters.Quest",
+    "Unity.XR.Management",
+    "Unity.XR.Management.Editor",
+    "Unity.XR.OpenXR"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

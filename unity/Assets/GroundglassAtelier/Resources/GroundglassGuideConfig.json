@@ -1,0 +1,5 @@
+{
+  "enabled": false,
+  "endpoint": "https://replace-with-your-guide-host.example/v1/observe",
+  "bearerToken": ""
+}

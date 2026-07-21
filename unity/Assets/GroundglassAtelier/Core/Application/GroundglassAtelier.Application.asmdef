@@ -1,0 +1,14 @@
+{
+  "name": "GroundglassAtelier.Application",
+  "rootNamespace": "GroundglassAtelier.Core.Application",
+  "references": ["GroundglassAtelier.Domain", "GroundglassAtelier.Ports"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}
