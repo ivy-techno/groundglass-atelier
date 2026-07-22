@@ -1,0 +1,54 @@
+# Unity generated state
+[Ll]ibrary/
+[Tt]emp/
+.utmp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+artifacts/
+work/
+
+# Generated submission and film outputs (kept locally; source and editorial assets live elsewhere)
+outputs/
+
+# IDE and build tooling
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity artifacts
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Local studies, references, credentials, and guide service state
+local-studies/
+local-references/
+docs/reference/demo-assets/quarantine/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini

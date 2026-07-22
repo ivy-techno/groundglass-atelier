@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://groundglass-atelier.local/schemas/study-v1.schema.json",
+  "title": "Groundglass Atelier Study Envelope v1",
+  "description": "Exact wire format emitted by UnityJsonStudyCodec. Device-local calibration is deliberately excluded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "studyId", "revision", "createdUtc", "updatedUtc", "study"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "studyId": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "createdUtc": { "type": "string", "format": "date-time" },
+    "updatedUtc": { "type": "string", "format": "date-time" },
+    "study": { "$ref": "#/$defs/study" }
+  },
+  "$defs": {
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "layers", "veil", "notes", "guideHistory"],
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "reference": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/reference" }]
+        },
+        "ground": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ground" }]
+        },
+        "registration": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/registration" }]
+        },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/layer" }
+        },
+        "veil": { "$ref": "#/$defs/veil" },
+        "mural": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/mural" }]
+        },
+        "notes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/note" }
+        },
+        "guideHistory": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/guide" }
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetId", "contentHash", "sourceKind", "pixelWidth", "pixelHeight",
+        "crop", "horizonY", "fieldOfViewDegrees", "rightsClearedForDemo"
+      ],
+      "properties": {
+        "assetId": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "contentHash": { "type": "string", "maxLength": 128 },
+        "sourceKind": {
+          "description": "ReferenceSourceKind: 0 Bundled, 1 Imported, 2 Captured, 3 Frozen.",
+          "enum": [0, 1, 2, 3]
+        },
+        "pixelWidth": { "type": "integer", "minimum": 1 },
+        "pixelHeight": { "type": "integer", "minimum": 1 },
+        "crop": { "$ref": "#/$defs/normalizedRect" },
+        "horizonY": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fieldOfViewDegrees": { "type": "number", "minimum": 0, "exclusiveMaximum": 180 },
+        "rightsClearedForDemo": { "type": "boolean" }
+      }
+    },
+    "ground": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label", "widthMeters", "heightMeters"],
+      "properties": {
+        "kind": {
+          "description": "GroundKind: 0 Page, 1 Canvas, 2 Wall, 3 Mural, 4 Other.",
+          "enum": [0, 1, 2, 3, 4]
+        },
+        "label": { "type": "string", "maxLength": 160 },
+        "widthMeters": { "type": "number", "exclusiveMinimum": 0 },
+        "heightMeters": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crop", "referenceUvToGround", "translationMeters", "scaleMeters",
+        "rotationDegrees", "mirrorHorizontal", "landmarks"
+      ],
+      "properties": {
+        "crop": { "$ref": "#/$defs/normalizedRect" },
+        "referenceUvToGround": { "$ref": "#/$defs/matrix3" },
+        "translationMeters": { "$ref": "#/$defs/vec2" },
+        "scaleMeters": { "$ref": "#/$defs/positiveVec2" },
+        "rotationDegrees": { "type": "number" },
+        "mirrorHorizontal": { "type": "boolean" },
+        "landmarks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/landmark" }
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layerId", "mode", "enabled", "opacity", "order", "locked"],
+      "properties": {
+        "layerId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "mode": {
+          "description": "OpticalMode: 0 CameraLucida, 1 CameraObscura, 2 ClaudeGlass.",
+          "enum": [0, 1, 2]
+        },
+        "enabled": { "type": "boolean" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "order": { "type": "integer", "minimum": 0 },
+        "locked": { "type": "boolean" },
+        "lucida": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/lucida" }] },
+        "obscura": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/obscura" }] },
+        "claude": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/claude" }] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": 0 } } },
+          "then": { "required": ["lucida"] }
+        },
+        {
+          "if": { "properties": { "mode": { "const": 1 } } },
+          "then": { "required": ["obscura"] }
+        },
+        {
+          "if": { "properties": { "mode": { "const": 2 } } },
+          "then": { "required": ["claude"] }
+        }
+      ]
+    },
+    "lucida": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["restrainedContours"],
+      "properties": { "restrainedContours": { "type": "boolean" } }
+    },
+    "obscura": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gridColumns", "gridRows", "horizon", "centerAxis", "vanishingGuides"],
+      "properties": {
+        "gridColumns": { "type": "integer", "minimum": 0 },
+        "gridRows": { "type": "integer", "minimum": 0 },
+        "horizon": { "type": "boolean" },
+        "centerAxis": { "type": "boolean" },
+        "vanishingGuides": { "type": "boolean" }
+      }
+    },
+    "claude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valueSteps", "monochrome", "mirror", "detailReduction",
+        "tonalCompression", "temperatureModeration"
+      ],
+      "properties": {
+        "valueSteps": { "enum": [3, 5, 7] },
+        "monochrome": { "type": "boolean" },
+        "mirror": { "type": "boolean" },
+        "detailReduction": { "type": "number", "minimum": 0, "maximum": 1 },
+        "tonalCompression": { "type": "number", "minimum": 0, "maximum": 1 },
+        "temperatureModeration": { "type": "number", "minimum": -1, "maximum": 1 }
+      }
+    },
+    "veil": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nominatedOpacity", "fadeDurationSeconds", "pulseDurationSeconds", "revealOpacity"],
+      "properties": {
+        "nominatedOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fadeDurationSeconds": { "type": "number", "minimum": 0 },
+        "pulseDurationSeconds": { "type": "number", "minimum": 0 },
+        "revealOpacity": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "mural": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cartoonAssetId", "widthMeters", "heightMeters", "columns", "rows", "registerMarks"],
+      "properties": {
+        "cartoonAssetId": { "type": "string", "maxLength": 512 },
+        "widthMeters": { "type": "number", "exclusiveMinimum": 0 },
+        "heightMeters": { "type": "number", "exclusiveMinimum": 0 },
+        "columns": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 },
+        "registerMarks": { "type": "array", "items": { "$ref": "#/$defs/vec2" } }
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "createdUtc"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "maxLength": 20000 },
+        "createdUtc": { "type": "string", "format": "date-time" }
+      }
+    },
+    "guide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "promptSummary", "observation", "localFallback", "createdUtc"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "promptSummary": { "type": "string", "maxLength": 2000 },
+        "observation": { "type": "string", "maxLength": 2000 },
+        "localFallback": { "type": "boolean" },
+        "createdUtc": { "type": "string", "format": "date-time" }
+      }
+    },
+    "landmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "referenceUv", "groundPoint"],
+      "properties": {
+        "label": { "type": "string", "maxLength": 80 },
+        "referenceUv": { "$ref": "#/$defs/vec2" },
+        "groundPoint": { "$ref": "#/$defs/vec2" }
+      }
+    },
+    "normalizedRect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      }
+    },
+    "vec2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+    },
+    "positiveVec2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "number", "exclusiveMinimum": 0 },
+        "y": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "matrix3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["m00", "m01", "m02", "m10", "m11", "m12", "m20", "m21", "m22"],
+      "properties": {
+        "m00": { "type": "number" }, "m01": { "type": "number" }, "m02": { "type": "number" },
+        "m10": { "type": "number" }, "m11": { "type": "number" }, "m12": { "type": "number" },
+        "m20": { "type": "number" }, "m21": { "type": "number" }, "m22": { "type": "number" }
+      }
+    }
+  }
+}

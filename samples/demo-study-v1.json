@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "studyId": "demo-calibration-fixture",
+  "revision": 0,
+  "createdUtc": "2026-07-19T00:00:00.0000000+00:00",
+  "updatedUtc": "2026-07-19T00:00:00.0000000+00:00",
+  "study": {
+    "title": "Groundglass Atelier calibration fixture",
+    "reference": {
+      "assetId": "runtime-neutral-calibration-fixture",
+      "contentHash": "",
+      "sourceKind": 3,
+      "pixelWidth": 512,
+      "pixelHeight": 384,
+      "crop": { "x": 0, "y": 0, "width": 1, "height": 1 },
+      "horizonY": 0.72,
+      "fieldOfViewDegrees": 0,
+      "rightsClearedForDemo": true
+    },
+    "ground": { "kind": 1, "label": "Prepared A1 canvas", "widthMeters": 0.84, "heightMeters": 0.594 },
+    "registration": {
+      "crop": { "x": 0, "y": 0, "width": 1, "height": 1 },
+      "referenceUvToGround": {
+        "m00": 0.84, "m01": 0, "m02": 0,
+        "m10": 0, "m11": 0.594, "m12": 0,
+        "m20": 0, "m21": 0, "m22": 1
+      },
+      "translationMeters": { "x": 0, "y": 0 },
+      "scaleMeters": { "x": 0.84, "y": 0.594 },
+      "rotationDegrees": 0,
+      "mirrorHorizontal": false,
+      "landmarks": []
+    },
+    "layers": [
+      {
+        "layerId": "lucida", "mode": 0, "enabled": false, "opacity": 0.28,
+        "order": 0, "locked": false, "lucida": { "restrainedContours": false }
+      },
+      {
+        "layerId": "obscura", "mode": 1, "enabled": false, "opacity": 0.55,
+        "order": 1, "locked": false,
+        "obscura": { "gridColumns": 3, "gridRows": 3, "horizon": true, "centerAxis": true, "vanishingGuides": false }
+      },
+      {
+        "layerId": "claude", "mode": 2, "enabled": false, "opacity": 0.45,
+        "order": 2, "locked": false,
+        "claude": {
+          "valueSteps": 5, "monochrome": false, "mirror": false,
+          "detailReduction": 0.25, "tonalCompression": 0.2, "temperatureModeration": 0
+        }
+      }
+    ],
+    "veil": { "nominatedOpacity": 0, "fadeDurationSeconds": 10, "pulseDurationSeconds": 2, "revealOpacity": 1 },
+    "mural": null,
+    "notes": [
+      {
+        "id": "fixture-disclosure",
+        "text": "Runtime-generated geometric calibration fixture; not artwork.",
+        "createdUtc": "2026-07-19T00:00:00.0000000+00:00"
+      }
+    ],
+    "guideHistory": []
+  }
+}
