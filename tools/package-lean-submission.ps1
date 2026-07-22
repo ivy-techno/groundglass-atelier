@@ -36,7 +36,10 @@ $documents = @(
     @{ Source='docs\ARCHITECTURE.md'; Destination='ARCHITECTURE.md' },
     @{ Source='docs\PRIVACY.md'; Destination='PRIVACY.md' },
     @{ Source='docs\reference\film\script-stills\README.md'; Destination='FILM_STILLS_README.md' },
-    @{ Source='docs\reference\film\PROJECT_MEDIA_UPLOAD_LIST.md'; Destination='PROJECT_MEDIA_UPLOAD_LIST.md' }
+    @{ Source='docs\reference\film\PROJECT_MEDIA_UPLOAD_LIST.md'; Destination='PROJECT_MEDIA_UPLOAD_LIST.md' },
+    @{ Source='docs\reference\museum\README.md'; Destination='MUSEUM_REFERENCE_README.md' },
+    @{ Source='docs\reference\museum\SOURCE_REGISTER.md'; Destination='MUSEUM_SOURCE_REGISTER.md' },
+    @{ Source='docs\reference\museum\IMAGE_INTAKE_CHECKLIST.md'; Destination='MUSEUM_IMAGE_INTAKE_CHECKLIST.md' }
 )
 foreach ($document in $documents) {
     $source = Join-Path $root $document.Source
