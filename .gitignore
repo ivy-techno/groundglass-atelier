@@ -12,6 +12,9 @@
 artifacts/
 work/
 
+# Generated submission and film outputs (kept locally; source and editorial assets live elsewhere)
+outputs/
+
 # IDE and build tooling
 .vs/
 .vscode/

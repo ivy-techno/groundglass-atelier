@@ -18,14 +18,29 @@ if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -F
 New-Item -ItemType Directory -Force -Path $stage, (Join-Path $stage 'documents'), (Join-Path $stage 'gallery') | Out-Null
 
 $documents = @(
-    'README.md','JUDGING_COMMITTEE_GUIDE.md','RELEASE_READINESS.md','SUBMISSION_PACKET.md',
-    'GROUNDGLASS_MVP_AUDIT.md','GROUNDGLASS_DESIGN_SYSTEM.md','GROUNDGLASS_MVP_TEST_PLAN.md',
-    'docs\DEMO.md','docs\CONTROLS.md','docs\INSTRUMENT_NOTES.md',
-    'docs\reference\film\script-stills\README.md','docs\reference\film\PROJECT_MEDIA_UPLOAD_LIST.md'
+    @{ Source='README.md'; Destination='README.md' },
+    @{ Source='JUDGING_COMMITTEE_GUIDE.md'; Destination='JUDGING_COMMITTEE_GUIDE.md' },
+    @{ Source='RELEASE_READINESS.md'; Destination='RELEASE_READINESS.md' },
+    @{ Source='SUBMISSION_PACKET.md'; Destination='SUBMISSION_PACKET.md' },
+    @{ Source='GROUNDGLASS_MVP_AUDIT.md'; Destination='GROUNDGLASS_MVP_AUDIT.md' },
+    @{ Source='GROUNDGLASS_DESIGN_SYSTEM.md'; Destination='GROUNDGLASS_DESIGN_SYSTEM.md' },
+    @{ Source='GROUNDGLASS_MVP_TEST_PLAN.md'; Destination='GROUNDGLASS_MVP_TEST_PLAN.md' },
+    @{ Source='docs\DEMO.md'; Destination='DEMO.md' },
+    @{ Source='docs\CONTROLS.md'; Destination='CONTROLS.md' },
+    @{ Source='docs\INSTRUMENT_NOTES.md'; Destination='INSTRUMENT_NOTES.md' },
+    @{ Source='docs\reference\film\script-stills\README.md'; Destination='FILM_STILLS_README.md' },
+    @{ Source='docs\reference\film\PROJECT_MEDIA_UPLOAD_LIST.md'; Destination='PROJECT_MEDIA_UPLOAD_LIST.md' }
 )
-foreach ($relative in $documents) {
-    $source = Join-Path $root $relative
-    if (Test-Path -LiteralPath $source -PathType Leaf) { Copy-Item -LiteralPath $source -Destination (Join-Path $stage 'documents') -Force }
+foreach ($document in $documents) {
+    $source = Join-Path $root $document.Source
+    if (Test-Path -LiteralPath $source -PathType Leaf) {
+        Copy-Item -LiteralPath $source -Destination (Join-Path $stage "documents\$($document.Destination)") -Force
+    }
+}
+
+$projectReadme = Join-Path $stage 'documents\README.md'
+if (-not (Test-Path -LiteralPath $projectReadme) -or ((Get-Content -LiteralPath $projectReadme -TotalCount 1) -ne '# Groundglass Atelier')) {
+    throw 'Compact upload README validation failed.'
 }
 
 $images = @(

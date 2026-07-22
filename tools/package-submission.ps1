@@ -18,18 +18,33 @@ if ($null -eq $candidate) { throw 'No Quest APK found under outputs.' }
 Copy-Item -LiteralPath $candidate.FullName -Destination (Join-Path $stage $candidate.Name) -Force
 
 $documents = @(
-    'JUDGING_COMMITTEE_GUIDE.md','RELEASE_READINESS.md','FINAL_THREE_HOURS.md','README.md',
-    'GROUNDGLASS_MVP_TEST_PLAN.md','GROUNDGLASS_MVP_AUDIT.md',
-    'GROUNDGLASS_DESIGN_SYSTEM.md','SUBMISSION_PACKET.md',
-    'docs\DEMO.md','docs\CONTROLS.md','docs\INSTRUMENT_NOTES.md',
-    'docs\TESTING.md','docs\ARCHITECTURE.md','docs\PRIVACY.md',
-    'docs\reference\tool-cards\README.md','docs\reference\film\script-stills\README.md'
+    @{ Source='JUDGING_COMMITTEE_GUIDE.md'; Destination='JUDGING_COMMITTEE_GUIDE.md' },
+    @{ Source='RELEASE_READINESS.md'; Destination='RELEASE_READINESS.md' },
+    @{ Source='FINAL_THREE_HOURS.md'; Destination='FINAL_THREE_HOURS.md' },
+    @{ Source='README.md'; Destination='README.md' },
+    @{ Source='GROUNDGLASS_MVP_TEST_PLAN.md'; Destination='GROUNDGLASS_MVP_TEST_PLAN.md' },
+    @{ Source='GROUNDGLASS_MVP_AUDIT.md'; Destination='GROUNDGLASS_MVP_AUDIT.md' },
+    @{ Source='GROUNDGLASS_DESIGN_SYSTEM.md'; Destination='GROUNDGLASS_DESIGN_SYSTEM.md' },
+    @{ Source='SUBMISSION_PACKET.md'; Destination='SUBMISSION_PACKET.md' },
+    @{ Source='docs\DEMO.md'; Destination='DEMO.md' },
+    @{ Source='docs\CONTROLS.md'; Destination='CONTROLS.md' },
+    @{ Source='docs\INSTRUMENT_NOTES.md'; Destination='INSTRUMENT_NOTES.md' },
+    @{ Source='docs\TESTING.md'; Destination='TESTING.md' },
+    @{ Source='docs\ARCHITECTURE.md'; Destination='ARCHITECTURE.md' },
+    @{ Source='docs\PRIVACY.md'; Destination='PRIVACY.md' },
+    @{ Source='docs\reference\tool-cards\README.md'; Destination='TOOL_CARDS_README.md' },
+    @{ Source='docs\reference\film\script-stills\README.md'; Destination='FILM_STILLS_README.md' }
 )
-foreach ($relative in $documents) {
-    $source = Join-Path $root $relative
+foreach ($document in $documents) {
+    $source = Join-Path $root $document.Source
     if (Test-Path -LiteralPath $source -PathType Leaf) {
-        Copy-Item -LiteralPath $source -Destination (Join-Path $stage 'documents') -Force
+        Copy-Item -LiteralPath $source -Destination (Join-Path $stage "documents\$($document.Destination)") -Force
     }
+}
+
+$projectReadme = Join-Path $stage 'documents\README.md'
+if (-not (Test-Path -LiteralPath $projectReadme) -or ((Get-Content -LiteralPath $projectReadme -TotalCount 1) -ne '# Groundglass Atelier')) {
+    throw 'Submission package README validation failed.'
 }
 
 Copy-Item -Path (Join-Path $root 'docs\reference\film\script-stills\title-cards\*') -Destination (Join-Path $stage 'media\title-cards') -Force
